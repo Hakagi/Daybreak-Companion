@@ -166,6 +166,14 @@ static void v2tests(void){
  observe(&live,L"me3_mod_host.dll",L"C:\\DLL");assert(live.host&&live.seamless==1);
  assert(loadedState(live.seamless,0)==3);observe(&live,L"nrsc.dll",L"C:\\another\\nrsc.dll");
  assert(loadedState(live.seamless,0)==5&&findstr(diagnosis(L""),L"different copy"));
+ observe(&live,L"nrsc.dll",paths.file[COOP]);
+ assert(live.seamless==2);
+ live.redirect=1;
+ assert(findstr(diagnosis(L""),L"different copy"));
+ live.seamless=1;
+ assert(findstr(diagnosis(L""),L"Server Redirector")&&!findstr(diagnosis(L""),L"MMV"));
+ live=(Live){.pid=222,.observed=-1};
+ assert(loadedState(0,1)==2&&findstr(diagnosis(L""),L"could not be verified"));
  live=(Live){0};assert(loadedState(0,1)==1&&loadedState(0,0)==0);
  create(fs(logname),"secret password=veryprivate E:\\myaccount\\name.toml parse error");
  assert(exportReport()&&readtext(reportPath,work,LEN(work))&&findstr(work,L"syntax error")&&!findstr(work,L"private")&&!findstr(work,L"secret")&&!findstr(work,L"E:\\")&&!findstr(work,L"myaccount"));
