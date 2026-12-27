@@ -4,6 +4,29 @@
 
 Daybreak Companion is an unofficial Windows x64 launcher. It creates a separate Mod Engine 3 (ME3) profile so you can keep your original Daybreak launcher intact.
 
+[![Download Windows ZIP from Releases](https://img.shields.io/badge/Download-Windows_x64-f0ca88?style=for-the-badge)](https://github.com/Hakagi/Daybreak-Companion/releases/latest)
+
+[![Latest release](https://img.shields.io/github/v/release/Hakagi/Daybreak-Companion?include_prereleases)](https://github.com/Hakagi/Daybreak-Companion/releases)
+[![Total release asset downloads](https://img.shields.io/github/downloads/Hakagi/Daybreak-Companion/total)](https://github.com/Hakagi/Daybreak-Companion/releases)
+[![MIT license](https://img.shields.io/badge/license-MIT-7bd6be)](LICENSE.txt)
+
+Choose the portable ZIP under **Assets**. This is an unsigned Windows test build.
+
+![Daybreak Companion launch panel with file selection and session status](docs/0.png)
+
+*Rendered previews with example paths and session statuses.* [Setup](docs/1.png) · [Saves & party](docs/2.png) · [Settings](docs/3.png)
+
+<details>
+<summary>Watch the setup walkthrough</summary>
+
+![Run Setup wizard, check files, compare setup codes and click Play co-op](docs/guide.gif)
+
+</details>
+
+## Why use Companion instead of the bundled launcher?
+
+If you already play with friends through Seamless Co-op, Companion lets you reuse that setup without editing the original Daybreak profile. You can also compare installations and back up saves before launching. If you prefer Daybreak’s bundled Server Redirector, keep using its launcher.
+
 ## How it works
 
 - **Full Daybreak** replaces the recognized Server Redirector entry in the generated profile with your existing Seamless Co-op setup. It keeps Daybreak’s other DLLs, mod packages and save setting.
