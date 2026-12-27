@@ -10,7 +10,8 @@ static int modulePath(S a,S b){
 }
 static void observe(Live *v,S name,S path){
  if(eq(name,L"nightreign.exe")&&paths.file[GAME][0]&&!modulePath(path,paths.file[GAME]))v->other=1;
- if(eq(name,L"nrsc.dll"))v->seamless=modulePath(path,paths.file[COOP])?1:2;
+ // Preserve a conflicting path regardless of module enumeration order.
+ if(v->seamless!=2&&eq(name,L"nrsc.dll"))v->seamless=modulePath(path,paths.file[COOP])?1:2;
  if(eq(name,L"me3_mod_host.dll"))v->host=1;
  if(eq(name,L"OnlineFix64.dll"))v->fix=1;
  if(isRedirect(name))v->redirect=1;
@@ -47,8 +48,9 @@ static S stateName(int i){
  }
 }
 static S diagnosis(S s){
- if(live.redirect)return T("Server Redirector is loaded. Close the game and start MMV mode from this app only.","تم تشغيل محوّل الخادم. أغلق اللعبة واستخدم وضع MMV فقط.","گۆڕەری ڕاژەکار بارکراوە. یاری دابخە و تەنیا MMV بەکاربهێنە.","Der Server Redirector ist geladen. Schließe das Spiel und starte den MMV-Modus nur über diese App.");
  if(live.other||live.seamless==2)return T("A different copy is running. Recheck the game and DLL paths.","النسخة المشغلة مختلفة. تحقق من المسارات.","کۆپییەکی تر کار دەکات. ڕێڕەوەکان بپشکنە.","Eine andere Kopie läuft. Prüfe die Pfade zum Spiel und zur DLL.");
+ if(live.redirect)return T("Server Redirector is loaded. Close the game, check for other loaders and relaunch with Play co-op.","محوّل الخادم نشط. أغلق اللعبة وتحقق من أدوات التحميل الأخرى ثم أعد التشغيل من التطبيق.","ڕەوانەکەری سێرڤەر چالاکە. یارییەکە دابخە و بارکەرەکانی تر بپشکنە، پاشان لەم بەرنامەیەوە دەستی پێ بکەرەوە.","Server Redirector ist geladen. Schließe das Spiel, prüfe andere Mod-Loader und starte den Koop-Modus erneut über diese App.");
+ if(live.pid&&live.observed!=1)return T("Loaded modules could not be verified. Wait for the title screen and check again.","تعذر التحقق من الوحدات المحملة. انتظر شاشة العنوان وأعد الفحص.","نەتوانرا مۆدیولە بارکراوەکان بپشکنرێن. چاوەڕێی شاشەی سەرەکی بە و دووبارە بپشکنە.","Geladene Module konnten nicht überprüft werden. Warte auf den Titelbildschirm und prüfe erneut.");
  if(live.pid&&live.observed==1&&!live.seamless)return T("Seamless has not been detected yet. Check nrsc.dll, nrsc_settings.ini and any entries in dlllist.txt.","تحقق من ملفات Seamless وإعداداتها.","فایلەکانی Seamless و ڕێکخستنەکان بپشکنە.","Seamless wurde bisher nicht erkannt. Prüfe nrsc.dll, nrsc_settings.ini und die Einträge in dlllist.txt.");
  if(live.pid&&live.observed==1&&!live.host)return T("The ME3 host was not detected. Check the ME3 bin folder and click Play co-op here.","تحقق من مجلد ME3 وشغل اللعبة من هنا.","فۆڵدەری ME3 بپشکنە و لێرەوە دەستی پێ بکە.","Der ME3-Host wurde nicht erkannt. Prüfe den Ordner „bin“ von ME3 und wähle hier „Koop starten“.");
  if(findstr(s,L"error 5)")||findstr(s,L"access is denied")||findstr(s,L"permission denied"))return T("Access denied. Choose writable folders and close other launchers.","لا يمكن الكتابة. اختر مجلدا قابلا للكتابة.","فۆڵدەرێک هەڵبژێرە کە بتوانیت تێیدا بنووسیت.","Zugriff verweigert. Wähle Ordner mit Schreibzugriff und schließe andere Launcher.");
