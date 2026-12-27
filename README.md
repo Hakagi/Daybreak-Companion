@@ -25,6 +25,24 @@ You supply the game, any required DLC and trusted mods. No game files or third-p
 
 [English instructions](Readme.txt) · [Deutsche Kurzanleitung](Kurzanleitung.txt) · [Build and test](Source/Build.txt) · [MIT license](LICENSE.txt)
 
+## Before inviting friends
+
+- Match the **mode and exact mod version** on every PC, including hotfixes. The [Daybreak files page](https://www.nexusmods.com/eldenringnightreign/mods/578?tab=files) lists More Map Variations as a separate legacy download. Choose one package. Companion’s **MMV method** is a way to load a folder. It does not convert Daybreak into the legacy mod.
+- Compare your **DBC2 codes**. A match covers selected files and settings. Check DLC, other assets, network settings and any co-op password separately. Never post a password in an issue.
+- Keep Companion open while the game starts. **Detected** means the file was found on disk. **Loaded** means Companion saw the module in the running game. Only a shared expedition confirms that multiplayer works.
+
+## Troubleshooting
+
+| What you see | What to try |
+| --- | --- |
+| Setup missed a nested folder | Use **Setup → Deep scan**. Include removable drives if needed, or use **Select → Browse** to pick the file directly. |
+| Other copy | Close the game. Check that the selected game and Seamless DLL belong to the installation you intended to launch. |
+| Unverified or Not seen | Wait for the title screen and check again. Unverified means the launcher cannot confirm the result. Not seen means the module was absent from the list it read. |
+| Server Redirector loaded | Close the game and check whether another loader also starts the redirector. Relaunch with **Play co-op**. |
+| Wrong character | Exit before playing further. Check the original profile, mode and save selection before restoring any backup. |
+
+**Source changes since v2.3** — The launcher now retains a warning if it sees both the selected Seamless DLL and another copy. It also explains unavailable module checks and no longer recommends switching modes just because Server Redirector is loaded. These changes are pending a new binary release.
+
 ## Features
 
 - Search multiple drives, check files and compare setups with friends.
