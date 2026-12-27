@@ -1,0 +1,89 @@
+﻿DAYBREAK COMPANION 2.3  /  WINDOWS x64
+Inoffizieller Launcher für Nightreign
+
+Sprache ändern
+--------------
+Wähle beim ersten Start „Deutsch“. Falls du bereits eine ältere Version
+verwendest, öffne „Settings → Language → Deutsch“. Die App speichert
+deine Auswahl auf diesem PC. Unter „Einstellungen → Sprache“ kannst du
+sie jederzeit ändern.
+
+Erste Schritte
+--------------
+1. Entpacke die ZIP-Datei in einen eigenen Ordner. Behalte die bisherige
+   Version, bis du die neue getestet hast. Starte DaybreakCompanion.exe
+   mit deinem normalen Windows-Konto. Die EXE ist nicht digital signiert.
+
+2. Starte Steam und melde dich an. Prüfe zuerst, ob du mit deiner
+   bisherigen Seamless-Installation einen Freund einladen kannst.
+   Alle Mitspieler brauchen das Spiel, die erforderlichen DLCs und
+   die passenden Mods auf ihrem eigenen PC.
+
+3. Öffne „Einrichtung → Setup-Assistent“. Prüfe diese vier Pfade.
+
+   Nightreign       nightreign.exe aus deiner Koop-Installation
+   Daybreak         Die ursprüngliche .me3-Datei neben dem Mod-Ordner
+   Mod Engine 3     bin\me3.exe aus dem vollständigen Windows-Paket
+   Seamless Co-op   SeamlessCoop\nrsc.dll neben nrsc_settings.ini
+
+   Die Dateien dürfen auf verschiedenen Laufwerken liegen. Klicke bei
+   mehreren Treffern auf „Auswählen“. Mit „Einrichtung → Tiefensuche“
+   findest du auch verschachtelte Ordner. Bei Bedarf kannst du
+   Wechseldatenträger einbeziehen. Die App zeigt die durchsuchten
+   Laufwerke, die Anzahl der Ordner und die bisherige Suchdauer an.
+
+   „ME3 installieren“ lädt das offizielle Windows-Paket von GitHub
+   herunter und prüft die SHA-256-Prüfsumme. „ZIP importieren“ entpackt
+   ein Archiv in einen neuen Ordner. Verwende nur vertrauenswürdige
+   Dateien. Entpacke 7z- oder RAR-Archive vor der Auswahl selbst.
+
+4. Wählt auf allen PCs denselben Modus. „Daybreak komplett“ übernimmt
+   die zusätzlichen DLLs und die Spielstandseinstellung des unterstützten
+   Originalprofils. Die MMV-Methode lädt den Mod-Ordner mit Seamless
+   ohne die zusätzlichen Daybreak-DLLs. Je nach Modus kann ein anderer
+   Spielstand erscheinen. Schließe das Spiel, falls die falsche Figur
+   angezeigt wird.
+
+5. Klicke auf „Dateien prüfen“ und dann auf „Setup vergleichen“. Schicke
+   deinen Freunden den kopierten DBC2-Code. Vergleicht eure Codes und
+   prüft die Gruppeneinstellungen. Ein identischer Code allein bestätigt
+   noch keine Verbindung.
+
+6. Klicke auf „Koop starten“. Prüfe den Daybreak-Titelbildschirm und lade
+   einen Freund ein. Startet gemeinsam eine Expedition. Klicke erst danach
+   auf „Sitzung prüfen“, um das Ergebnis festzuhalten. „Erkannt“ bedeutet,
+   dass eine Datei ausgewählt oder ein Hinweis auf dem PC gefunden wurde.
+   „Geladen“ bedeutet, dass Windows die DLL im laufenden Spiel anzeigt.
+
+Spielstände und Einstellungen
+-----------------------------
+Vor dem Start sichert die App den vorhandenen Ordner %APPDATA%\Nightreign
+mit den Spielständen aller Konten. Sichere abweichende Speicherorte
+selbst. Behalte außerdem eine unabhängige Kopie deiner Spielstände.
+Verwende modifizierte Spielstände niemals im offiziellen Online-Modus.
+
+Unter „Saves & Koop“ kannst du eine Sicherung anlegen oder wiederherstellen.
+Beende vor der Wiederherstellung Nightreign und Steam vollständig. Die App
+ersetzt den gesamten Spielstandsordner für alle Konten. Den bisherigen
+Ordner findest du unter %APPDATA% mit einem Zeitstempel und der Endung
+-Nightreign-before-restore. Standardmäßig bleiben alle Sicherungen erhalten.
+
+„Gruppengröße“ ist nur verfügbar, wenn die gewählte nrsc_settings.ini
+genau einen gültigen Eintrag für player_count enthält. Fehlt dieser Eintrag,
+kannst du den Launcher trotzdem verwenden. Die App sichert die INI-Datei
+vor jeder Änderung. Profile mit derselben INI-Datei teilen sich diese
+Einstellungen.
+
+Hilfe
+-----
+„Einrichtung → Diagnose“ prüft den aktuellen Status und das Startprotokoll.
+„Bericht exportieren“ erstellt einen lokalen Bericht ohne persönliche
+Dateipfade, Passwörter oder Rohprotokolle. Prüfe den Bericht vor der
+Weitergabe. Das Startprotokoll selbst kann persönliche Pfade enthalten.
+
+Die App speichert Einstellungen, Sicherungen und importierte Dateien
+unter %LOCALAPPDATA%\DaybreakCompanion. Gib nur die ursprüngliche ZIP
+weiter. Sie enthält den Quellcode, die Lizenz und eine ausführliche
+englische Anleitung. Diese inoffizielle Testversion wurde unter Linux
+mit simulierten Windows-Dateizugriffen geprüft. Ein Test unter Windows
+mit einem echten Koop-Spiel steht noch aus.

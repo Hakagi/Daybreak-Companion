@@ -1,0 +1,59 @@
+Daybreak Companion 2.3  /  Source and verification
+==================================================
+
+The Windows x64 EXE in the parent directory is the portable application.
+Source is provided under the included MIT license. This license covers the
+launcher and its source. Separate third-party software retains its own terms.
+
+To build from this folder on Debian 13 x86-64, use GCC 14, GNU binutils
+with i386pep support, Python 3.11+ and Inkscape. Test builds need ASan
+and UBSan. No downloads occur during compilation.
+
+    sh compile.sh
+    sh test.sh
+
+The output is DaybreakCompanion.exe. Compare with the supplied EXE using
+
+    cmp DaybreakCompanion.exe ../DaybreakCompanion.exe
+
+GCC generates Microsoft x64 calling conventions and UTF-16 literals.
+GNU ld creates a native Windows GUI with direct Win32 imports. resource.py
+uses badge.svg to build the icon group and embeds the version and manifest.
+embed.py converts integrations.ps1 into a fixed string. The EXE uses that
+embedded copy for optional Windows PowerShell actions. User paths travel
+in environment variables. The app does not run an adjacent script file.
+
+test.sh compiles test.c with sanitizers using temporary directories and
+test versions of Windows file and process APIs. It checks the profile
+converter against Python's TOML parser, generated launch arguments,
+custom Steam libraries, a pthread simulation of parallel Windows drive
+searches, four drives, removable media, language preferences, German
+labels, singular and plural forms, versions, conflicting edits,
+UTF-8 settings, profile persistence, file comparison, save backup and
+restore, a failed swap, retention, status flags and redacted reports.
+The tests never launch a game or read a Windows user's live files.
+
+On Windows, Test-Zip.ps1 is an optional offline test of the archive helper
+in Windows PowerShell 5.1. It uses temporary test ZIPs without real mods.
+The Linux suite does not run it or exercise Windows GUI components.
+Use a Windows test PC to verify the wizard, different installation paths,
+INI backup, desktop shortcut, ZIP import, downloads, update results, tray,
+visible module status and a joined expedition before public distribution.
+For restore testing use a disposable Windows account with sample saves.
+
+Release settings
+----------------
+No public repository is configured in this build. After publishing a
+GitHub release, set Settings → Auto-check → Launcher release source to
+your public owner/repository. To supply a default, include a UTF-8
+releases.txt beside the EXE containing that single line. A saved local
+setting takes precedence. The checker uses /releases/latest and reads
+version tags like v2.3.0. Startup checks require a separate opt-in.
+The checker never runs, installs or publishes a new launcher build.
+
+If you maintain a fork, update embedded version labels, tag comparisons,
+the ZIP name and version resources together. To package a new test copy,
+place Readme.txt, Kurzanleitung.txt and LICENSE.txt next to release.py in a clean working
+copy of this directory. Run sh compile.sh, sh test.sh, then python3
+release.py. Packaging refuses to overwrite an existing archive. Keep a
+separate output directory for your build.
