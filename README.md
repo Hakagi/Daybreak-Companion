@@ -48,6 +48,21 @@ You supply the game, any required DLC and trusted mods. No game files or third-p
 
 [English instructions](Readme.txt) · [Deutsche Kurzanleitung](Kurzanleitung.txt) · [Build and test](Source/Build.txt) · [MIT license](LICENSE.txt)
 
+## Storage and uninstall
+
+Moving or deleting `DaybreakCompanion.exe` leaves your settings and backups on this PC. Press **Win + R**, paste either path and press **Enter**.
+
+- **Launcher data** — `%LOCALAPPDATA%\DaybreakCompanion` contains preferences, saved profiles, save and INI backups, imported packages, reports and the latest launch log.
+- **Game saves** — `%APPDATA%\Nightreign` contains your active saves. **Keep this folder when uninstalling Companion.**
+
+Companion writes generated `DB-Companion-*.me3` profiles beside the mod folder or original profile.
+
+### Remove Companion
+
+1. Close the game and exit Companion, including from the system tray.
+2. Delete the launcher EXE and any desktop shortcut you created. You can use your original launcher again. Removing Companion leaves any INI edits in place.
+3. **Optional cleanup** — Copy any backups and imported packages you want to keep elsewhere. Only remove the launcher data folder if you no longer need its contents and no other setup uses them. You can also remove unused `DB-Companion-*.me3` files. Keep the original profile.
+
 ## Before inviting friends
 
 - Match the **mode and exact mod version** on every PC, including hotfixes. The [Daybreak files page](https://www.nexusmods.com/eldenringnightreign/mods/578?tab=files) lists More Map Variations as a separate legacy download. Choose one package. Companion’s **MMV method** is a way to load a folder. It does not convert Daybreak into the legacy mod.

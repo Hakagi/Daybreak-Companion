@@ -27,6 +27,17 @@
 <section><article><small>01 / Find</small><h2>Locate your files</h2>Extract the ZIP into its own folder. Run Setup wizard. Try Deep scan if your mods are on another drive.</article>
 <article><small>02 / Compare</small><h2>Match your party</h2>Back up your saves. Pick the same mode and mod version as your friends, then share your Compare setup codes.</article>
 <article><small>03 / Play</small><h2>Join a friend</h2>Click Play co-op. Check the Daybreak title screen and join an expedition together to verify multiplayer.</article></section>
+<h2>Where your files are saved</h2>
+<p>Moving or deleting the launcher leaves your settings and backups on this PC. Press <strong>Win + R</strong>, paste either path and press <strong>Enter</strong>.</p>
+<ul style="overflow-wrap:anywhere">
+<li><strong>Launcher data</strong> — <code>%LOCALAPPDATA%\DaybreakCompanion</code> stores preferences, saved profiles, save and INI backups, imported packages, reports and the latest launch log.</li>
+<li><strong>Game saves</strong> — <code>%APPDATA%\Nightreign</code> contains your active saves. <strong>Keep this folder when uninstalling Companion.</strong></li>
+</ul>
+<details><summary>How do I uninstall Companion?</summary>
+<ol style="overflow-wrap:anywhere"><li>Close the game and exit Companion, including from the system tray.</li>
+<li>Delete <code>DaybreakCompanion.exe</code> and any desktop shortcut you created. You can use your original launcher again. Any INI edits stay in place.</li>
+<li>Optional cleanup — Copy any backups and imported packages you want to keep elsewhere. Only remove the launcher data folder if you no longer need its contents and no other setup uses them.</li></ol>
+<p>Companion writes <code>DB-Companion-*.me3</code> files beside the mod folder or original profile. You can delete unused generated files. Keep your original profile.</p></details>
 <h2>Before you launch</h2>
 <details><summary>Which mode should we choose?</summary>Full Daybreak preserves the original profile’s packages, extra DLLs and save setting while replacing the recognized Server Redirector entry in a new profile. MMV loads the mod folder with Seamless and skips extra Daybreak DLLs. It may show a different save.</details>
 <details><summary>What do I need?</summary>Bring your own Elden Ring Nightreign installation, required DLC, Daybreak, ME3 and working Seamless Co-op configuration. <a href="https://github.com/Hakagi/Daybreak-Companion#getting-started">Read the setup guide</a>.</details>
