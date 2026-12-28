@@ -1,5 +1,5 @@
 enum {DETECT=1,COMPARE,PLAN,START,DEEP,INSTALL,IMPORT,CHECKUP,BACKNOW,RECOVER,REPORT,SHORTCUT,VERIFY,FINISH=0x8001,TRAYMSG};
-enum {TAB0,TAB1,TAB2,TAB3,PROFILES,FULL,MMV,SEL0,SEL1,SEL2,SEL3,SCAN,HELP,CHECK,LOGS,PLAY,GUIDE,DEEPSCAN,AUTOME,ARCHIVE,DEPS,UPDATE,DIAG,EXPORT,SNAP,RESTORE,KEEP,BACK,PARTY,INI,OPENLIVE,OPENINI,LANG,THEME,TRAYOPT,DESKTOP,ANIM,AUTOUPDATE,MANAGE,ABOUT,SAVEEDIT,DISCARD,NBT};
+enum {TAB0,TAB1,TAB2,TAB3,PROFILES,FULL,MMV,SEL0,SEL1,SEL2,SEL3,SCAN,HELP,CHECK,LOGS,PLAY,BUGFORM,GUIDE,DEEPSCAN,AUTOME,ARCHIVE,DEPS,UPDATE,DIAG,EXPORT,SNAP,RESTORE,KEEP,BACK,PARTY,INI,OPENLIVE,OPENINI,LANG,THEME,TRAYOPT,DESKTOP,ANIM,AUTOUPDATE,MANAGE,ABOUT,SAVEEDIT,DISCARD,NBT};
 enum {WIDE=960,TALL=700};
 static int scale=100,loose,busy,steam,gameLive,ambiguous[4],level;
 static Paths paths,pending;
@@ -15,7 +15,7 @@ static W iniBefore[32768],iniBuffer[32768];
 static int hasFix,iniBOM,oldBuild,cleaned;
 static S tr(S en,S ar,S ku,S de){return language==1?ar:language==2?ku:language==3?de:en;}
 #define T(e,a,k,d) tr(L##e,L##a,L##k,L##d)
-static int info(S text,U flags){return MessageBoxW(window,text,L"Daybreak Companion  2.3",flags);}
+static int info(S text,U flags){return MessageBoxW(window,text,L"Daybreak Companion  2.3.1",flags);}
 static int confirm(S s){return info(s,0x124)==6;}
 static int digit(W c){return c>='0'&&c<='9';}
 static int exact(S a,S b){while(*a&&*a==*b){a++;b++;}return *a==*b;}

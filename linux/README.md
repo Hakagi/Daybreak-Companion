@@ -1,6 +1,6 @@
 # 🐧 Linux support is in testing
 
-**Development build · Linux preview 2** adds a graphical AppImage with bundled Python and Tk. Choose a Steam installation, create a verified save ZIP or export an experimental MMV profile. The terminal edition remains available.
+**Development build · Linux preview 3** adds **Report a bug** to the AppImage. The terminal edition offers option 5 or the `report` command. Both open a public GitHub form without attaching files. Choose a Steam installation, create a verified save ZIP or export an experimental MMV profile. The terminal edition remains available.
 
 **Setup tools only.** No game launch, automatic restore, Full Daybreak profile conversion or multiplayer testing. Real Proton installations, Steam Deck and distribution compatibility still need community testing. [Windows v2.3.0](https://github.com/Hakagi/Daybreak-Companion/releases/tag/v2.3.0) is separate.
 
@@ -39,6 +39,6 @@ python3 linux/build.py
 bash linux/appimage.sh
 ```
 
-[Report a Linux issue](https://github.com/Hakagi/Daybreak-Companion/issues/new) with your distro, Python version, Steam install type, step and expected vs actual result. Redact usernames, Steam IDs and paths. Never upload saves, passwords or game files.
+[Report a Linux issue](https://github.com/Hakagi/Daybreak-Companion/issues/new?template=linux.yml) with your distro, Python version, Steam install type, step and expected vs actual result. Redact usernames, Steam IDs and paths. Never upload saves, passwords or game files.
 
 The program stores no preferences or telemetry. Delete the AppImage or .pyz to remove it. Backups and exported profiles remain where you chose to save them.

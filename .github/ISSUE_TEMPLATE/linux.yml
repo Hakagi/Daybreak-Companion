@@ -1,0 +1,58 @@
+name: Linux bug report
+description: Report a problem with the Linux preview.
+title: "[Linux] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Reports are public.** Remove usernames, account IDs, passwords and personal paths. Never attach saves, game files or unedited logs. Nothing is uploaded by the app.
+  - type: input
+    id: version
+    attributes:
+      label: Companion version
+      placeholder: "Linux preview 3"
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Distribution, desktop and version
+      placeholder: "Fedora, KDE Plasma, Wayland"
+    validations:
+      required: true
+  - type: dropdown
+    id: setup
+    attributes:
+      label: Package format
+      options:
+        - AppImage
+        - Python archive (.pyz)
+        - From source
+        - Other or unknown
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Steam and Proton setup
+      description: If relevant, include native or Flatpak Steam, Proton version and Python version for the terminal edition.
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce the issue?
+      placeholder: "List the steps, starting with opening Companion."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead?
+      description: Include any relevant error message after removing personal information.
+    validations:
+      required: true

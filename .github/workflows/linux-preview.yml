@@ -56,4 +56,4 @@ jobs:
           cp linux/README.md notes.md
           echo >> notes.md
           echo "Built $(date -u +%FT%TZ) from $GITHUB_SHA" >> notes.md
-          gh release create "$tag" DaybreakCompanion-x86_64.AppImage DaybreakCompanion-linux-preview.pyz SHA256SUMS.txt --target "$GITHUB_SHA" --prerelease --latest=false --title "Development build · Linux preview 2 · AppImage" --notes-file notes.md
+          gh release create "$tag" DaybreakCompanion-x86_64.AppImage DaybreakCompanion-linux-preview.pyz SHA256SUMS.txt --target "$GITHUB_SHA" --prerelease --latest=false --title "Development build · Linux preview 3 · AppImage" --notes-file notes.md

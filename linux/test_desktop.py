@@ -33,6 +33,15 @@ class Desktop(unittest.TestCase):
                     error.assert_not_called()
                 wait()
                 self.assertEqual(app.rows, [])
+                button = next(b for b in app.buttons if b.cget("text") == "Report a bug")
+                for result in (True, False):
+                    with patch.object(d.report_bug, "open_form", return_value=result) as opener:
+                        button.invoke()
+                        wait()
+                        opener.assert_called_once_with()
+                dialog, = [w for w in root.winfo_children() if isinstance(w, d.tk.Toplevel)]
+                self.assertEqual(dialog.winfo_children()[0].get(), d.report_bug.URL)
+                dialog.destroy()
                 app.paths["saves"].set(str(saves))
                 with patch.object(d.fd,"askdirectory",return_value=tmp), patch.object(d.msg,"askyesno",return_value=False) as confirm:
                     app.save()

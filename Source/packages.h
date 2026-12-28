@@ -50,7 +50,7 @@ static W nearby[60];
 static void localReleases(S d){
  Path glob;if(!join(glob,d,L"DaybreakCompanion-v*-win64.zip"))return;
  Find e;H h=FindFirstFileW(glob,&e);if(h==BAD)return;
- do{W v[60];if(!(e.attr&16)&&version(e.name,v)&&newer(v,L"2.3.0")&&(!*nearby||newer(v,nearby)))set(nearby,v);}while(FindNextFileW(h,&e));
+ do{W v[60];if(!(e.attr&16)&&version(e.name,v)&&newer(v,L"2.3.1")&&(!*nearby||newer(v,nearby)))set(nearby,v);}while(FindNextFileW(h,&e));
  FindClose(h);
 }
 static void updateInfo(void){

@@ -2,6 +2,7 @@ from pathlib import Path
 import zipfile, subprocess, re, struct, hashlib, xml.etree.ElementTree as ET
 exe=Path('DaybreakCompanion.exe')
 data=exe.read_bytes()
+assert 'https://github.com/Hakagi/Daybreak-Companion/issues/new?template=windows.yml'.encode('utf-16le') in data
 assert data[:2]==b'MZ'
 off=struct.unpack_from('<I',data,0x3c)[0]
 assert data[off:off+6]==b'PE\0\0\x64\x86'
@@ -13,7 +14,7 @@ assert data.count(b'\x89PNG\r\n\x1a\n')==6
 ET.fromstring(data[data.index(b'<?xml'):data.index(b'</assembly>')+len(b'</assembly>')])
 assert b'/workspace' not in data
 assert b'asInvoker' in data
-assert '2.3.0.0'.encode('utf-16le') in data
+assert '2.3.1.0'.encode('utf-16le') in data
 assert Path('integrations.ps1').read_text().encode('utf-16le') in data
 assert b'OnlineFix64.dll\0' not in data
 for literal in ['E:\\Games','C:\\Users\\','E:\\Daybreak','E:\\me3-windows-amd64']:
@@ -24,13 +25,13 @@ assert not re.search('DLL Name: .*msvcr',dump,re.I)
 imports=[x.split('.')[1] for x in Path("imports.def").read_text().splitlines()[1:]]
 for imp in imports: assert imp.encode()+b'\0' in data
 print('x64 GUI header, version resources, icon sizes, manifest and',len(imports),'imports checked')
-out=Path('../DaybreakCompanion-v2.3-win64.zip')
+out=Path('../DaybreakCompanion-v2.3.1-win64.zip')
 with zipfile.ZipFile(out,'x',compression=zipfile.ZIP_DEFLATED,compresslevel=9) as z:
  z.write(exe,exe.name)
  z.write('LICENSE.txt')
- z.writestr('Kurzanleitung.txt',Path('Kurzanleitung.txt').read_text().replace('\n','\r\n').encode('utf-8-sig'))
+ z.writestr('Kurzanleitung.txt',Path('Kurzanleitung.txt').read_text(encoding='utf-8-sig').replace('\n','\r\n').encode('utf-8-sig'))
  z.writestr('SHA256.txt',hashlib.sha256(data).hexdigest()+'  '+exe.name+'\r\n')
- z.writestr('Readme.txt',Path('Readme.txt').read_text().replace('\n','\r\n').encode('utf-8-sig'))
+ z.writestr('Readme.txt',Path('Readme.txt').read_text(encoding='utf-8-sig').replace('\n','\r\n').encode('utf-8-sig'))
  for n in ('main.c','win.h','util.h','profile.h','discovery.h','ops.h','ui.h','test.c','test.sh','compile.sh','badge.svg','resource.py','Build.txt','release.py','state.h','saves.h','live.h','actions.h','interaction.h','integrations.ps1','Test-Zip.ps1','embed.py','packages.h'):
   z.write(n,'Source/'+n)
 with zipfile.ZipFile(out) as z:

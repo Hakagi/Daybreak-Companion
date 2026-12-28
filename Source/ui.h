@@ -66,7 +66,7 @@ static void banner(H dc){
   seg(dc,x+4,y-12,x+4,y,0x101923,2);fill(dc,x+3,y+8,2,4,0xc7a66f);
  }
  ridge(dc,near,LEN(near),0x0e151f);
- text(dc,29,11,550,23,0,L"N I G H T R E I G N     /     C O - O P      •      2.3",0xe6c58d);
+ text(dc,29,11,550,23,0,L"N I G H T R E I G N     /     C O - O P      •      2.3.1",0xe6c58d);
  text(dc,27,32,515,53,4,brand,0xfff4de);
 }
 static S title(int i){
@@ -86,6 +86,7 @@ static S caption(int id){
  case FULL:return T("Full Daybreak","دايبريك الكامل","دایبرەیکی تەواو","Daybreak komplett");
  case MMV:return T("MMV method","طريقة MMV","شێوازی MMV","MMV-Methode");
  case SCAN:return T("Rescan","إعادة البحث","پشکنینەوە","Neu suchen");
+ case BUGFORM:return T("Report a bug","إبلاغ عن خلل","ڕاپۆرتی هەڵە","Fehler melden");
  case HELP:return T("Help","مساعدة","یارمەتی","Hilfe");
  case CHECK:return T("Compare setup","مقارنة الإعدادات","بەراوردکردن","Setup vergleichen");
  case LOGS:return T("Launch log","سجل التشغيل","تۆمار","Startprotokoll");
@@ -266,7 +267,7 @@ static void buildUI(void){
  button(PROFILES,703,124,232,36);
  button(FULL,43,201,198,34);button(MMV,249,201,190,34);button(SCAN,451,201,127,34);
  for(int i=0;i<4;i++)button(SEL0+i,475,264+i*65,104,33);
- button(CHECK,25,613,180,42);button(LOGS,216,613,156,42);button(HELP,383,613,113,42);button(PLAY,626,610,310,47);
+ button(CHECK,25,613,180,42);button(LOGS,216,613,156,42);button(HELP,383,613,96,42);button(BUGFORM,490,613,155,42);button(PLAY,656,610,280,47);
  for(int i=GUIDE;i<=ABOUT;i++)button(i,42+466*((i-GUIDE)%8/4),259+65*((i-GUIDE)%4),168,38);
  button(SAVEEDIT,625,608,311,47);button(DISCARD,26,610,169,44);
  editorBox=CreateWindowExW(0x200,L"EDIT",L"",0x40b110c4,px(26),px(174),px(908),px(342),window,(H)5000,GetModuleHandleW(0),0);

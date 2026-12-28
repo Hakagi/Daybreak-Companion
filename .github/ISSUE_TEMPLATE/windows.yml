@@ -1,0 +1,58 @@
+name: Windows bug report
+description: Report a problem with the Windows launcher.
+title: "[Windows] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Reports are public.** Remove usernames, account IDs, passwords and personal paths. Never attach saves, game files or unedited logs. Nothing is uploaded by the app.
+  - type: input
+    id: version
+    attributes:
+      label: Companion version
+      placeholder: "2.3.1"
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Windows version and build
+      placeholder: "Windows 11 24H2"
+    validations:
+      required: true
+  - type: dropdown
+    id: setup
+    attributes:
+      label: Launcher mode
+      options:
+        - Full Daybreak
+        - MMV
+        - Before selecting a mode
+        - Other or unknown
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Game and mod versions
+      description: If relevant, include Nightreign, Daybreak, ME3 and Seamless versions.
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce the issue?
+      placeholder: "List the steps, starting with opening Companion."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead?
+      description: Include any relevant error message after removing personal information.
+    validations:
+      required: true

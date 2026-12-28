@@ -1,4 +1,4 @@
-﻿DAYBREAK COMPANION 2.3  /  WINDOWS x64
+﻿DAYBREAK COMPANION 2.3.1  /  WINDOWS x64
 Inoffizieller Launcher für Nightreign
 
 Sprache ändern
@@ -87,3 +87,6 @@ weiter. Sie enthält den Quellcode, die Lizenz und eine ausführliche
 englische Anleitung. Diese inoffizielle Testversion wurde unter Linux
 mit simulierten Windows-Dateizugriffen geprüft. Ein Test unter Windows
 mit einem echten Koop-Spiel steht noch aus.
+
+„Fehler melden“ öffnet ein öffentliches GitHub-Formular. Es werden keine
+Dateien angehängt. Entferne persönliche Angaben vor dem Absenden.

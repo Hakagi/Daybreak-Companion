@@ -78,7 +78,7 @@ static S analysisText(void){
 }
 static int exportReport(void){
  // Only literal status labels, parsed version digits and the check code may leave this function.
- W t[512];Note msg;set(msg,D("Daybreak Companion 2.3 | Windows x64\r\nMode: ","Daybreak Companion 2.3 | Windows x64\r\nModus: "));
+ W t[512];Note msg;set(msg,D("Daybreak Companion 2.3.1 | Windows x64\r\nMode: ","Daybreak Companion 2.3.1 | Windows x64\r\nModus: "));
  add(msg,loose?L"MMV":D("Full","Komplett"));add(msg,L"\r\n");
  for(int i=0;i<4;i++){
   S v=i==0?gameVersion:i==1?modVersion:i==2?meVersion:seamVersion;

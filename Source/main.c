@@ -120,7 +120,7 @@ static void finished(int task,int ok){
   status(1,T("Files added. Review your selection.","تمت الإضافة. راجع اختيارك.","فایل زیادکرا. هەڵبژاردنت بپشکنە.","Dateien hinzugefügt. Prüfe deine Auswahl."),toolResult);return;
  }
  if(task==CHECKUP){
-  updateInfo();updateSummary();int found=newer(latest[2],L"2.3.0")||newer(latest[0],meVersion)||newer(latest[1],modVersion)||*nearby;
+  updateInfo();updateSummary();int found=newer(latest[2],L"2.3.1")||newer(latest[0],meVersion)||newer(latest[1],modVersion)||*nearby;
   status(found?1:0,found?T("Updates available","تتوفر تحديثات","نوێکاری هەیە","Updates verfügbar"):T("Latest versions  /  — means unavailable","أحدث الإصدارات / — غير متوفر","دوایین وەشان / — بەردەست نییە","Neueste Versionen  /  — bedeutet „nicht verfügbar“"),summaryVersion);
   if(!autoQuery)updatePopup();
   autoQuery=0;return;
@@ -262,7 +262,7 @@ void entry(void){
  if(!RegisterClassExW(&wc))ExitProcess(3);
  U style=0x02ca0000;Rect rect=box(0,0,WIDE,TALL);AdjustWindowRectEx(&rect,style,0,0);
  int w=rect.r-rect.x,t=rect.b-rect.y;
- window=CreateWindowExW(0,wc.name,L"Daybreak Companion  2.3   /   Nightreign",style,(area.x+area.r-w)/2,(area.y+area.b-t)/2,w,t,0,0,h,0);
+ window=CreateWindowExW(0,wc.name,L"Daybreak Companion  2.3.1   /   Nightreign",style,(area.x+area.r-w)/2,(area.y+area.b-t)/2,w,t,0,0,h,0);
  if(!window){info(D("The launcher window could not open.","Das Launcher-Fenster lässt sich nicht öffnen."),0x10);ExitProcess(4);}
  taskbar=RegisterWindowMessageW(L"TaskbarCreated");buildUI();DragAcceptFiles(window,1);steam=running(L"steam.exe");gameLive=running(L"nightreign.exe");
  ShowWindow(window,1);UpdateWindow(window);SetTimer(window,1,1400,0);SetTimer(window,2,180,0);run(DETECT);

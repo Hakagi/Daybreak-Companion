@@ -7,6 +7,7 @@ import tkinter as tk
 from tkinter import ttk, filedialog as fd, messagebox as msg
 
 from discovery import discover
+import report_bug
 from backup import backup
 from profile_export import export
 
@@ -16,7 +17,7 @@ BG, PANEL, INK, SOFT, MINT, GOLD = "#0b131e", "#152335", "#f6f4ed", "#b5c6da", "
 class Companion:
     def __init__(self, root):
         self.root = root
-        root.title("Daybreak Companion   /   Linux preview 2")
+        root.title("Daybreak Companion   /   Linux preview 3")
         root.geometry("820x620")
         root.minsize(700, 590)
         root.configure(bg=BG)
@@ -36,7 +37,7 @@ class Companion:
         style.map("Gold.TButton", background=[("active", "#ffe2af")])
         header = tk.Canvas(root, bg="#101f34", height=102, highlightthickness=0)
         header.pack(fill="x")
-        header.create_text(26, 24, text="N I G H T R E I G N     /     L I N U X    ·    P R E V I E W   2",
+        header.create_text(26, 24, text="N I G H T R E I G N     /     L I N U X    ·    P R E V I E W   3",
                            fill=GOLD, anchor="w", font=("Sans", 9, "bold"))
         header.create_text(25, 65, text="Daybreak Companion", fill=INK, anchor="w", font=("Serif", 25))
         def paint(event):
@@ -51,8 +52,13 @@ class Companion:
             header.create_line(x-8,41,x+8,41,fill=GOLD,tags="sky")
             header.create_polygon(x-170,102,x-82,76,x-55,84,x,63,x+50,80,x+90,54,x+90,102,fill=BG,tags="sky")
         header.bind("<Configure>", paint)
-        tk.Label(root, textvariable=self.status, bg=BG, fg=MINT, anchor="w",
-                 wraplength=600, justify="left").pack(side="bottom", fill="x", padx=25, pady=12)
+        footer = tk.Frame(root, bg=BG)
+        footer.pack(side="bottom", fill="x", padx=22, pady=10)
+        report = ttk.Button(footer, text="Report a bug", command=self.report)
+        report.pack(side="right")
+        self.buttons.append(report)
+        tk.Label(footer, textvariable=self.status, bg=BG, fg=MINT, anchor="w",
+                 wraplength=460, justify="left").pack(side="left", fill="x", expand=True)
         self.tabs = ttk.Notebook(root)
         self.tabs.pack(fill="both", expand=True, padx=22, pady=(12, 0))
         game, saves, mod = [tk.Frame(self.tabs, bg=PANEL, padx=20, pady=12) for _ in range(3)]
@@ -105,6 +111,23 @@ class Companion:
         b = ttk.Button(row, text=title, command=command, style="Gold.TButton" if primary else "TButton")
         b.pack(side="left", padx=(0,8))
         self.buttons.append(b)
+
+    def report(self):
+        def done(opened):
+            self.status.set("Public GitHub form. Remove private details before submitting.")
+            if not opened:
+                dialog = tk.Toplevel(self.root)
+                dialog.title("Copy the Linux bug report link")
+                link = ttk.Entry(dialog, width=72)
+                link.insert(0, report_bug.URL)
+                link.configure(state="readonly")
+                link.pack(padx=15, pady=15)
+                link.select_range(0, "end")
+                link.focus_set()
+                ttk.Button(dialog, text="Copy link", command=lambda: (
+                    self.root.clipboard_clear(), self.root.clipboard_append(report_bug.URL),
+                    dialog.destroy())).pack(pady=(0,15))
+        self.run("Opening GitHub…", report_bug.open_form, done)
 
     def close(self):
         if self.busy:

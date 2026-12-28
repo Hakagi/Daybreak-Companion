@@ -1,7 +1,7 @@
 static void updatePopup(void){
  Note msg;set(msg,T("Latest public versions","أحدث الإصدارات العامة","نوێترین وەشانەکان","Neueste veröffentlichte Versionen"));add(msg,L"\r\n\r\n");
  for(int i=0;i<3;i++){
-  S v=i==0?meVersion:i==1?modVersion:L"2.3.0";
+  S v=i==0?meVersion:i==1?modVersion:L"2.3.1";
   add(msg,i==0?L"ME3    ":i==1?L"Daybreak    ":L"Companion    ");
   add(msg,*v?v:L"?");add(msg,L"     →     ");add(msg,*latest[i]?latest[i]:T("Unavailable","غير متاح","بەردەست نییە","Nicht verfügbar"));
   if(newer(latest[i],v))add(msg,T("   •   Update available","   •   تحديث متاح","   •   نوێکاری هەیە","   •   Update verfügbar"));
@@ -81,6 +81,14 @@ static void command(int id){
  case KEEP:case THEME:case LANG:case TRAYOPT:case AUTOUPDATE:case ANIM:settingsMenu(id);break;
  case DESKTOP:run(SHORTCUT);break;
  case PLAY:if(gameLive)sessionCheck();else if(!waiting&&!meProcess)runOrRepair(PLAN);else info(D("Please wait for the previous launch to finish.","Warte, bis der vorherige Startvorgang abgeschlossen ist."),0x40);break;
+ case BUGFORM:{
+  S url=L"https://github.com/Hakagi/Daybreak-Companion/issues/new?template=windows.yml";
+  if(ShellExecuteW(window,L"open",url,0,0,1)<=32){
+   Path note;set(note,T("Open the Windows bug form manually","افتح نموذج ويندوز يدوياً","فۆڕمی ویندۆز بە دەست بکەرەوە","Windows-Fehlerformular manuell öffnen"));
+   add(note,L"\r\n\r\n");add(note,url);info(note,64);
+  }
+  break;
+ }
  case HELP:info(T("1    Open Steam and choose Setup → Setup wizard. If a path is missing, try Deep scan or drag the file here.\r\n\r\n2    Full Daybreak keeps the original extra DLLs. The MMV method loads the mod folder and Seamless. Choose the same mode as your friends and compare setup codes.\r\n\r\n3    Click Play co-op to back up your saves and start ME3. Check the Daybreak title screen and invite a friend. Click Check session to record the results.\r\n\r\nThis combination is unofficial. Check your character before continuing. Keep modded saves out of official online play.","١    افتح Steam ثم معالج الإعداد. استخدم البحث العميق أو اسحب الملفات هنا.\r\n\r\n٢    الوضع الكامل يحافظ على الإضافات، وطريقة MMV تحمّل مجلد التعديل وSeamless. اختر نفس الوضع مع أصدقائك وقارن الرموز.\r\n\r\n٣    اضغط التشغيل لنسخ الحفظ وبدء اللعبة. تحقق من العنوان وادع صديقا. استخدم فحص الجلسة بعد التجربة.\r\n\r\nهذا الدمج غير رسمي. لا تستخدم الحفظ المعدل على الخوادم الرسمية.","١    Steam بکەرەوە. ڕێنمای دامەزراندن هەڵبژێرە. ئەگەر فایلێک کەمە پشکنینی قووڵ بەکاربهێنە.\r\n\r\n٢    دۆخی تەواو زیادکراوەکان دەپارێزێت. شێوازی MMV فۆڵدەری مۆد و Seamless بار دەکات. هەمان شێواز بەکاربهێنن و کۆدەکان بەراورد بکەن.\r\n\r\n٣    دەست بە یاری بکە و هاوڕێیەک بانگهێشت بکە. پاشان دانیشتن بپشکنە.\r\n\r\nئەم پێکەوەبەستنە نافەرمییە. پاشەکەوتی مۆد لە ڕاژەکاری فەرمی بەکارمەهێنە.","1    Öffne Steam und wähle „Einrichtung → Setup-Assistent“. Fehlt ein Pfad, nutze die Tiefensuche oder ziehe die Datei hierher.\r\n\r\n2    „Daybreak komplett“ behält die zusätzlichen DLLs bei. Die MMV-Methode lädt den Mod-Ordner und Seamless. Wählt denselben Modus und vergleicht eure Codes.\r\n\r\n3    „Koop starten“ sichert deine Spielstände und startet ME3. Prüfe den Daybreak-Titel und lade einen Freund ein. Halte das Ergebnis unter „Sitzung prüfen“ fest.\r\n\r\nDiese Kombination ist inoffiziell. Prüfe vor dem Spielen deinen Spielstand. Verwende modifizierte Spielstände niemals im offiziellen Online-Modus."),0x40);break;
  }
 }

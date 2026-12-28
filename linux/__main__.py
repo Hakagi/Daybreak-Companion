@@ -1,5 +1,6 @@
 """Daybreak Companion Linux preview. Offline, no game launch."""
 import argparse
+import report_bug
 import json
 from pathlib import Path
 import sys
@@ -11,7 +12,7 @@ from discovery import discover
 from backup import backup
 from profile_export import export
 
-VERSION = "3.0.0-linux.preview.2"
+VERSION = "3.0.0-linux.preview.3"
 
 
 def show(rows):
@@ -31,18 +32,20 @@ def ask(label):
 
 
 def menu():
-    print("DAYBREAK COMPANION  /  Linux preview 2\nSetup tools only. Game launch and multiplayer are untested.")
+    print("DAYBREAK COMPANION  /  Linux preview 3\nSetup tools only. Game launch and multiplayer are untested.")
     extra = []
     rows = discover(Path.home(), extra)
     show(rows)
     while True:
         print("\n1  Add game or Steam library    2  Back up saves")
-        print("3  Export MMV profile           4  Rescan    Q  Quit")
+        print("3  Export MMV profile           4  Rescan    5  Report a bug    Q  Quit")
         action = input("> ").strip().lower()
         try:
             if action in ("q", "quit"):
                 return
-            if action in ("1", "4"):
+            if action == "5":
+                report()
+            elif action in ("1", "4"):
                 if action == "1":
                     path = ask("Steam library, game folder or nightreign.exe")
                     if not path.exists():
@@ -71,15 +74,22 @@ def menu():
                 path = ask("New .me3 path outside the mod folder")
                 print("Profile written:", ascii(str(export(folder, dll, path))))
             else:
-                print("Choose 1, 2, 3, 4 or Q.")
+                print("Choose 1, 2, 3, 4, 5 or Q.")
         except (ValueError, OSError, RuntimeError, BadZipFile) as exc:
             print("Action stopped:", ascii(str(exc)))
+
+
+def report():
+    print("Public issue form. Redact personal details before posting.")
+    print(report_bug.URL)
+    report_bug.open_form()
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--version", action="version", version=VERSION)
     sub = parser.add_subparsers(dest="cmd")
+    sub.add_parser("report", help="Open the Linux issue form in your browser")
     scan = sub.add_parser("scan", help="Read-only Steam and Proton discovery")
     scan.add_argument("paths", nargs="*", type=Path)
     scan.add_argument("--json", action="store_true", help="Includes local paths. Keep private.")
@@ -90,7 +100,9 @@ def main():
         for field in fields:
             child.add_argument(field, type=Path)
     args = parser.parse_args()
-    if args.cmd == "scan":
+    if args.cmd == "report":
+        report()
+    elif args.cmd == "scan":
         rows = discover(Path.home(), args.paths)
         if args.json:
             print(json.dumps(rows, indent=2))

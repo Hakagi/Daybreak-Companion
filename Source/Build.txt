@@ -1,4 +1,4 @@
-Daybreak Companion 2.3  /  Source and verification
+Daybreak Companion 2.3.1  /  Source and verification
 ==================================================
 
 The Windows x64 EXE in the parent directory is the portable application.
@@ -48,7 +48,7 @@ GitHub release, set Settings → Auto-check → Launcher release source to
 your public owner/repository. To supply a default, include a UTF-8
 releases.txt beside the EXE containing that single line. A saved local
 setting takes precedence. The checker uses /releases/latest and reads
-version tags like v2.3.0. Startup checks require a separate opt-in.
+version tags like v2.3.1. Startup checks require a separate opt-in.
 The checker never runs, installs or publishes a new launcher build.
 
 If you maintain a fork, update embedded version labels, tag comparisons,

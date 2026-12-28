@@ -1,4 +1,4 @@
-﻿DAYBREAK COMPANION 2.3  /  WINDOWS x64
+﻿DAYBREAK COMPANION 2.3.1  /  WINDOWS x64
 Unofficial Nightreign launcher • Test build
 
 For instructions in German, see Kurzanleitung.txt.
@@ -190,3 +190,6 @@ expedition with your own files before a public release.
 Daybreak      https://www.nexusmods.com/eldenringnightreign/mods/578
 Seamless      https://www.nexusmods.com/eldenringnightreign/mods/3
 Mod Engine 3  https://github.com/garyttierney/me3/releases
+
+Report a bug opens a public GitHub form. Nothing is attached automatically.
+Remove personal details before submitting.

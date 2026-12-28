@@ -1,0 +1,42 @@
+name: Windows 2.3.1 release
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/windows-231.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Build and test Windows launcher on Debian 13
+        run: |
+          docker run --rm -v "$PWD:/work" -w /work/Source debian:13-slim sh -ec '
+            apt-get update -qq
+            apt-get install -y --no-install-recommends gcc libc6-dev binutils python3 inkscape
+            cp ../LICENSE.txt ../Readme.txt ../Kurzanleitung.txt .
+            sh test.sh
+            sh compile.sh
+            python3 release.py
+          '
+          sha256sum DaybreakCompanion-v2.3.1-win64.zip > SHA256SUMS.txt
+      - name: Publish Windows build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view v2.3.1 >/dev/null 2>&1; then exit 0; fi
+          cat > notes.md <<'NOTES'
+          **Windows x64 • unsigned test build** — Download DaybreakCompanion-v2.3.1-win64.zip under Assets and extract into a separate folder. Close the previous version first. Keep your AppData folders and existing saves.
+
+          - New **Report a bug** button opens the [Windows form](https://github.com/Hakagi/Daybreak-Companion/issues/new?template=windows.yml) in your browser. Nothing is attached or submitted automatically. Reports are public.
+          - Keeps the warning when multiple Seamless DLL paths are detected and clarifies module and redirector diagnostics.
+          - Automated checks cover simulated files and binary packaging. Windows gameplay and multiplayer still need real-world testing.
+          NOTES
+          gh release create v2.3.1 DaybreakCompanion-v2.3.1-win64.zip SHA256SUMS.txt --target "$GITHUB_SHA" --title "Daybreak Companion 2.3.1 · Windows x64" --notes-file notes.md
