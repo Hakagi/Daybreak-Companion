@@ -1,18 +1,28 @@
 # 🐧 Linux support is in testing
 
-**Daybreak Companion • Development build • Linux preview 1**
+**Development build · Linux preview 2** adds a graphical AppImage with bundled Python and Tk. Choose a Steam installation, create a verified save ZIP or export an experimental MMV profile. The terminal edition remains available.
 
-This is an experimental terminal utility. It does **not** launch Nightreign, run Windows components, restore saves or verify multiplayer. Full Daybreak profiles, actual Proton gameplay and Steam Deck compatibility remain untested. The [Windows v2.3.0 launcher](https://github.com/Hakagi/Daybreak-Companion/releases/tag/v2.3.0) is separate.
+**Setup tools only.** No game launch, automatic restore, Full Daybreak profile conversion or multiplayer testing. Real Proton installations, Steam Deck and distribution compatibility still need community testing. [Windows v2.3.0](https://github.com/Hakagi/Daybreak-Companion/releases/tag/v2.3.0) is separate.
 
-## Run on Linux
+## Desktop · x86_64 Linux
 
-Download **DaybreakCompanion-linux-preview.pyz** and **SHA256SUMS.txt** from the release assets into the same directory. Open a terminal there. Use Python 3.11+ with zlib. No pip packages, root access or installation required.
+Download **DaybreakCompanion-x86_64.AppImage** under Assets. In file properties, allow execution as a program, then double-click. No separate Python installation required. Use a recent Linux desktop with X11 or XWayland. Built on Ubuntu 24.04. Older systems may lack required system libraries.
+
+To check the download, place **SHA256SUMS.txt** beside the AppImage and run these commands in that folder:
 
 ```sh
-sha256sum -c SHA256SUMS.txt && python3 DaybreakCompanion-linux-preview.pyz
+sha256sum --ignore-missing -c SHA256SUMS.txt
+chmod +x DaybreakCompanion-x86_64.AppImage
+./DaybreakCompanion-x86_64.AppImage
 ```
 
-Start with the read-only scan. The menu asks for plain paths without shell quotes. Press Q to quit. For command-line options add `--help`.
+Check that the AppImage reports OK before running it. If FUSE is unavailable, try `./DaybreakCompanion-x86_64.AppImage --appimage-extract-and-run`. Run as your normal user.
+
+## Terminal fallback
+
+Download **DaybreakCompanion-linux-preview.pyz** and use Python 3.11+ with zlib. Run `python3 DaybreakCompanion-linux-preview.pyz` for the menu or add `--help`. No pip packages required.
+
+## What to test
 
 - **Discovery** checks native Steam, Flatpak Steam, libraryfolders.vdf and standard Proton prefixes for app 2622380. Add a library, game folder or nightreign.exe for unusual locations. Only the same library's default steamuser save path is paired automatically. Custom prefixes and linked folders may require manual selection.
 - **Backup** requires a closed game. Select the Nightreign folder under AppData/Roaming, check the path and pick a separate local directory on a Linux filesystem supporting hard links. The ZIP includes all accounts there. The tool checks archive integrity, refuses symlinks and never restores files. Keep an independent copy of important saves.
@@ -25,8 +35,10 @@ Tests use temporary sample files. To rebuild from the repository root in a clean
 ```sh
 python3 -m unittest discover -s linux
 python3 linux/build.py
+# Desktop build additionally needs PyInstaller, squashfs-tools, Xvfb, xauth and curl.
+bash linux/appimage.sh
 ```
 
 [Report a Linux issue](https://github.com/Hakagi/Daybreak-Companion/issues/new) with your distro, Python version, Steam install type, step and expected vs actual result. Redact usernames, Steam IDs and paths. Never upload saves, passwords or game files.
 
-The program stores no preferences or telemetry. Delete the .pyz to remove it. Backups and exported profiles remain where you chose to save them.
+The program stores no preferences or telemetry. Delete the AppImage or .pyz to remove it. Backups and exported profiles remain where you chose to save them.

@@ -11,7 +11,7 @@ from discovery import discover
 from backup import backup
 from profile_export import export
 
-VERSION = "3.0.0-linux.preview.1"
+VERSION = "3.0.0-linux.preview.2"
 
 
 def show(rows):
@@ -31,7 +31,7 @@ def ask(label):
 
 
 def menu():
-    print("DAYBREAK COMPANION  /  Linux preview 1\nSetup tools only. Game launch and multiplayer are untested.")
+    print("DAYBREAK COMPANION  /  Linux preview 2\nSetup tools only. Game launch and multiplayer are untested.")
     extra = []
     rows = discover(Path.home(), extra)
     show(rows)
