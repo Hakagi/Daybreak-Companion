@@ -4,9 +4,9 @@
 
 Daybreak Companion is an unofficial Windows x64 launcher. It creates a separate Mod Engine 3 (ME3) profile so you can keep your original Daybreak launcher intact.
 
-[![Windows v2.3.0](https://img.shields.io/badge/Windows-v2.3.0-f0ca88?style=for-the-badge)](https://github.com/Hakagi/Daybreak-Companion/releases/tag/v2.3.0) [![Linux in testing](https://img.shields.io/badge/Linux_AppImage-In_testing-9ce3d5?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/Hakagi/Daybreak-Companion/releases/tag/v3.0.0-linux.preview.2)
+[![Windows v2.3.1](https://img.shields.io/badge/Windows-v2.3.1-f0ca88?style=for-the-badge)](https://github.com/Hakagi/Daybreak-Companion/releases/tag/v2.3.1) [![Linux in testing](https://img.shields.io/badge/Linux_AppImage-In_testing-9ce3d5?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/Hakagi/Daybreak-Companion/releases/tag/v3.0.0-linux.preview.3)
 
-**🐧 Linux support is in testing.** [Development build · Preview 2](https://github.com/Hakagi/Daybreak-Companion/releases/tag/v3.0.0-linux.preview.2) includes a graphical x86_64 AppImage with bundled Python and a Python 3.11+ terminal fallback for Steam and Flatpak discovery, Proton save backups and experimental MMV profile export. Allow the AppImage to run as a program, then double-click it. The preview cannot launch the game or verify multiplayer. [Linux instructions](linux/README.md). The launcher instructions below apply to Windows.
+**🐧 Linux support is in testing.** [Development build · Preview 3](https://github.com/Hakagi/Daybreak-Companion/releases/tag/v3.0.0-linux.preview.3) includes a graphical x86_64 AppImage with bundled Python and a Python 3.11+ terminal fallback for Steam and Flatpak discovery, Proton save backups and experimental MMV profile export. Allow the AppImage to run as a program, then double-click it. The preview cannot launch the game or verify multiplayer. [Linux instructions](linux/README.md). The launcher instructions below apply to Windows.
 
 [![Latest release](https://img.shields.io/github/v/release/Hakagi/Daybreak-Companion)](https://github.com/Hakagi/Daybreak-Companion/releases)
 [![Total release asset downloads](https://img.shields.io/github/downloads/Hakagi/Daybreak-Companion/total)](https://github.com/Hakagi/Daybreak-Companion/releases)
@@ -36,11 +36,11 @@ If you already play with friends through Seamless Co-op, Companion lets you reus
 
 Choose the same mode as your friends. If the wrong character appears, close the game and check the selected profile.
 
-**v2.3 is an unsigned test build.** Automated tests use simulated Windows file access on Linux. Windows gameplay and multiplayer still need independent testing.
+**v2.3.1 is an unsigned test build.** Automated tests use simulated Windows file access on Linux. Windows gameplay and multiplayer still need independent testing.
 
 ## Getting started on Windows
 
-1. Download the portable ZIP from [Releases](https://github.com/Hakagi/Daybreak-Companion/releases/tag/v2.3.0) and extract it into a separate folder.
+1. Download the portable ZIP from [Releases](https://github.com/Hakagi/Daybreak-Companion/releases/tag/v2.3.1) and extract it into a separate folder.
 2. Back up your saves. Verify your existing co-op setup first.
 3. Open `DaybreakCompanion.exe` and follow the setup wizard. If you have multiple installations, use **Select** to choose the `nightreign.exe` you normally use for co-op.
 4. Choose a mode and click **Compare setup** to share a comparison code with friends.
@@ -81,7 +81,7 @@ Companion writes generated `DB-Companion-*.me3` profiles beside the mod folder o
 | Server Redirector loaded | Close the game and check whether another loader also starts the redirector. Relaunch with **Play co-op**. |
 | Wrong character | Exit before playing further. Check the original profile, mode and save selection before restoring any backup. |
 
-**Source changes since v2.3** — The launcher now retains a warning if it sees both the selected Seamless DLL and another copy. It also explains unavailable module checks and no longer recommends switching modes just because Server Redirector is loaded. These changes are pending a new binary release.
+**Windows v2.3.1** — The launcher now retains a warning if it sees both the selected Seamless DLL and another copy. It also explains unavailable module checks and no longer recommends switching modes just because Server Redirector is loaded.
 
 ## Features
 
@@ -89,4 +89,13 @@ Companion writes generated `DB-Companion-*.me3` profiles beside the mod folder o
 - Manage launch profiles, back up saves and review loaded modules.
 - Choose English, German, Arabic or Sorani Kurdish.
 
-For bug reports, include the app version and reproduction steps. Review exported reports first. Keep passwords, saves and personal file paths private.
+## Report a bug
+
+Click **Report a bug** in Windows 2.3.1 or Linux preview 3, or choose a form here.
+
+- [Windows bug report](https://github.com/Hakagi/Daybreak-Companion/issues/new?template=windows.yml)
+- [Linux bug report](https://github.com/Hakagi/Daybreak-Companion/issues/new?template=linux.yml)
+
+In the Linux terminal menu, choose **5** or run `python3 DaybreakCompanion-linux-preview.pyz report`. The app opens the form in your browser. You decide what to include and submit. No files are attached automatically.
+
+**GitHub issues are public.** Redact usernames, account IDs and local paths. Keep passwords, saves and unedited logs private.
