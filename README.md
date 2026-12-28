@@ -4,9 +4,9 @@
 
 Daybreak Companion is an unofficial Windows x64 launcher. It creates a separate Mod Engine 3 (ME3) profile so you can keep your original Daybreak launcher intact.
 
-[![Windows v2.3.0](https://img.shields.io/badge/Windows-v2.3.0-f0ca88?style=for-the-badge)](https://github.com/Hakagi/Daybreak-Companion/releases/tag/v2.3.0) [![Linux in testing](https://img.shields.io/badge/Linux-In_testing-9ce3d5?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/Hakagi/Daybreak-Companion/releases/tag/v3.0.0-linux.preview.1)
+[![Windows v2.3.0](https://img.shields.io/badge/Windows-v2.3.0-f0ca88?style=for-the-badge)](https://github.com/Hakagi/Daybreak-Companion/releases/tag/v2.3.0) [![Linux in testing](https://img.shields.io/badge/Linux_AppImage-In_testing-9ce3d5?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/Hakagi/Daybreak-Companion/releases/tag/v3.0.0-linux.preview.2)
 
-**🐧 Linux support is in testing.** [Development build · Preview 1](https://github.com/Hakagi/Daybreak-Companion/releases/tag/v3.0.0-linux.preview.1) is a Python 3.11+ terminal utility for Steam and Flatpak discovery, Proton save backups and experimental MMV profile export. It cannot launch the game or verify multiplayer. [Linux instructions](linux/README.md). The launcher instructions below apply to Windows.
+**🐧 Linux support is in testing.** [Development build · Preview 2](https://github.com/Hakagi/Daybreak-Companion/releases/tag/v3.0.0-linux.preview.2) includes a graphical x86_64 AppImage with bundled Python and a Python 3.11+ terminal fallback for Steam and Flatpak discovery, Proton save backups and experimental MMV profile export. Allow the AppImage to run as a program, then double-click it. The preview cannot launch the game or verify multiplayer. [Linux instructions](linux/README.md). The launcher instructions below apply to Windows.
 
 [![Latest release](https://img.shields.io/github/v/release/Hakagi/Daybreak-Companion)](https://github.com/Hakagi/Daybreak-Companion/releases)
 [![Total release asset downloads](https://img.shields.io/github/downloads/Hakagi/Daybreak-Companion/total)](https://github.com/Hakagi/Daybreak-Companion/releases)

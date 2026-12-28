@@ -23,9 +23,9 @@
 <p>Play Daybreak with your existing Seamless Co-op setup. Find your files, compare settings with friends and launch from a separate Mod Engine 3 profile.</p>
 <div class="platforms">
 <a class="cta" href="https://github.com/Hakagi/Daybreak-Companion/releases/tag/v2.3.0"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M0 0h7v7H0zM9 0h7v7H9zM0 9h7v7H0zM9 9h7v7H9z"/></svg> Windows · v2.3.0</a>
-<a class="cta penguin" href="https://github.com/Hakagi/Daybreak-Companion/releases/tag/v3.0.0-linux.preview.1">🐧 Linux · In testing</a></div>
+<a class="cta penguin" href="https://github.com/Hakagi/Daybreak-Companion/releases/tag/v3.0.0-linux.preview.2">🐧 Linux AppImage · In testing</a></div>
 <aside><strong>Windows x64</strong> — Unsigned launcher. Choose the portable ZIP under Assets.</aside>
-<aside><strong>Linux preview</strong> — Python 3.11+ terminal tools for Steam detection, Proton save backups and MMV profile export. No game launch or multiplayer yet.</aside></article>
+<aside><strong>Linux preview</strong> — Graphical x86_64 AppImage with bundled Python. Find Steam installs, back up Proton saves and export MMV profiles. No game launch or multiplayer yet.</aside></article>
 <figure><img id="screen" src="0.png" alt="Launch panel with four file paths and session status">
 <div id="views"></div><figcaption>Launcher previews with example paths and statuses</figcaption></figure></section>
 <section><article><small>Windows · 01 / Find</small><h2>Locate your files</h2>Extract the ZIP into its own folder. Run Setup wizard. Try Deep scan if your mods are on another drive.</article>
@@ -43,7 +43,7 @@
 <li>Optional cleanup — Copy any backups and imported packages you want to keep elsewhere. Only remove the launcher data folder if you no longer need its contents and no other setup uses them.</li></ol>
 <p>Companion writes <code>DB-Companion-*.me3</code> files beside the mod folder or original profile. You can delete unused generated files. Keep your original profile.</p></details>
 <h2>Common questions</h2>
-<details><summary>How do I test Linux support?</summary>Open the <a href="https://github.com/Hakagi/Daybreak-Companion/releases/tag/v3.0.0-linux.preview.1">Linux pre-release</a> and download the .pyz and SHA256SUMS.txt assets. Follow the checksum and launch instructions on the release page. Start with a read-only scan. Close the game before backing up. The Windows instructions on this page apply only to the Windows launcher.</details>
+<details><summary>How do I test Linux support?</summary>Open the <a href="https://github.com/Hakagi/Daybreak-Companion/releases/tag/v3.0.0-linux.preview.2">Linux pre-release</a> and download DaybreakCompanion-x86_64.AppImage under Assets. Follow the checksum instructions, allow execution in file properties and double-click. A terminal fallback (.pyz) requires Python 3.11 or newer. Start with a read-only scan. Close the game before backing up. The Windows instructions on this page apply only to the Windows launcher.</details>
 <details><summary>Which mode should we choose?</summary>Full Daybreak preserves the original profile’s packages, extra DLLs and save setting while replacing the recognized Server Redirector entry in a new profile. MMV loads the mod folder with Seamless and skips extra Daybreak DLLs. It may show a different save.</details>
 <details><summary>What do I need?</summary>Bring your own Elden Ring Nightreign installation, required DLC, Daybreak, ME3 and working Seamless Co-op configuration. <a href="https://github.com/Hakagi/Daybreak-Companion#getting-started">Read the setup guide</a>.</details>
 <details><summary>Can I see the setup steps?</summary><img loading="lazy" src="guide.gif" alt="Setup wizard, Check files, Compare setup, then Play co-op"></details></main>
