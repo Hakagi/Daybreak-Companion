@@ -4,9 +4,11 @@
 
 Daybreak Companion is an unofficial Windows x64 launcher. It creates a separate Mod Engine 3 (ME3) profile so you can keep your original Daybreak launcher intact.
 
-[![Download Windows ZIP from Releases](https://img.shields.io/badge/Download-Windows_x64-f0ca88?style=for-the-badge)](https://github.com/Hakagi/Daybreak-Companion/releases/latest)
+[![Windows v2.3.0](https://img.shields.io/badge/Windows-v2.3.0-f0ca88?style=for-the-badge)](https://github.com/Hakagi/Daybreak-Companion/releases/tag/v2.3.0) [![Linux in testing](https://img.shields.io/badge/Linux-In_testing-9ce3d5?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/Hakagi/Daybreak-Companion/releases/tag/v3.0.0-linux.preview.1)
 
-[![Latest release](https://img.shields.io/github/v/release/Hakagi/Daybreak-Companion?include_prereleases)](https://github.com/Hakagi/Daybreak-Companion/releases)
+**🐧 Linux support is in testing.** [Development build · Preview 1](https://github.com/Hakagi/Daybreak-Companion/releases/tag/v3.0.0-linux.preview.1) is a Python 3.11+ terminal utility for Steam and Flatpak discovery, Proton save backups and experimental MMV profile export. It cannot launch the game or verify multiplayer. [Linux instructions](linux/README.md). The launcher instructions below apply to Windows.
+
+[![Latest release](https://img.shields.io/github/v/release/Hakagi/Daybreak-Companion)](https://github.com/Hakagi/Daybreak-Companion/releases)
 [![Total release asset downloads](https://img.shields.io/github/downloads/Hakagi/Daybreak-Companion/total)](https://github.com/Hakagi/Daybreak-Companion/releases)
 [![MIT license](https://img.shields.io/badge/license-MIT-7bd6be)](LICENSE.txt)
 
@@ -36,9 +38,9 @@ Choose the same mode as your friends. If the wrong character appears, close the 
 
 **v2.3 is an unsigned test build.** Automated tests use simulated Windows file access on Linux. Windows gameplay and multiplayer still need independent testing.
 
-## Getting started
+## Getting started on Windows
 
-1. Download the portable ZIP from [Releases](https://github.com/Hakagi/Daybreak-Companion/releases/latest) and extract it into a separate folder.
+1. Download the portable ZIP from [Releases](https://github.com/Hakagi/Daybreak-Companion/releases/tag/v2.3.0) and extract it into a separate folder.
 2. Back up your saves. Verify your existing co-op setup first.
 3. Open `DaybreakCompanion.exe` and follow the setup wizard. If you have multiple installations, use **Select** to choose the `nightreign.exe` you normally use for co-op.
 4. Choose a mode and click **Compare setup** to share a comparison code with friends.
