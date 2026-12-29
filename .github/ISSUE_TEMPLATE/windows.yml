@@ -10,7 +10,7 @@ body:
     id: version
     attributes:
       label: Companion version
-      placeholder: "2.3.1"
+      placeholder: "2.4.0"
     validations:
       required: true
   - type: input
