@@ -55,8 +55,14 @@ jobs:
           $app = Start-Process -FilePath ./portable/DaybreakCompanion.exe -PassThru
           try {
             if (!$app.WaitForInputIdle(15000)) {throw 'No GUI response'}
-            $app.Refresh()
-            if ($app.HasExited -or !$app.MainWindowHandle -or $app.MainWindowTitle -notlike '*Daybreak Companion*Nightreign*') {throw 'No main window'}
+            $deadline = [DateTime]::UtcNow.AddSeconds(20)
+            do {
+              Start-Sleep -Milliseconds 250
+              $app.Refresh()
+              if ($app.HasExited) {throw "Companion exited during startup ($($app.ExitCode))"}
+              $ready = ($app.MainWindowHandle -ne [IntPtr]::Zero) -and ($app.MainWindowTitle -like '*Daybreak Companion*Nightreign*')
+            } until ($ready -or [DateTime]::UtcNow -ge $deadline)
+            if (!$ready) {throw "No main window. Handle $($app.MainWindowHandle), title '$($app.MainWindowTitle)'"}
             Write-Output 'PASS Native x64 Windows startup and main window'
           } finally {
             if (!$app.HasExited) {$app.Kill()}
