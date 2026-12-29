@@ -32,9 +32,9 @@ static int snapshotAs(int manual){
  if(a==~0u){U e=GetLastError();return e==2||e==3?1:winerr(D("Cannot check the save folder. ","Der Spielstandsordner konnte nicht geprüft werden. "),src);}
  if(!(a&16)||(a&0x400))return fail(D("Check the Nightreign save directory. Linked folders require a manual backup.","Prüfe den Spielstandsordner von Nightreign. Verknüpfte Ordner müssen manuell gesichert werden."),0);
  stamp(ts);add(ts,manual?L"-Manual-":L"-Auto-");W id[2]={(W)(49+slot),0};add(ts,id);join(lastBackup,backups,ts);add(ts,L".partial");join(temp,backups,ts);
- if(!mkdir1(backups)||!CreateDirectoryW(temp,0))return winerr(D("Cannot create the backup. ","Die Sicherung konnte nicht erstellt werden. "),temp);
+ if(!mkdir1(backups)||(attr(backups)&0x400)||!CreateDirectoryW(temp,0))return winerr(D("Cannot create the backup. ","Die Sicherung konnte nicht erstellt werden. "),temp);
  if(!copyTree(src,temp,0))return 0;
- if(!manual){
+ if(!manual&&snapCount){
   Path m;if(!join(m,temp,L".dbc-auto")||!writeNew(m,leaf(lastBackup)))return 0;
  }
  if(!MoveFileW(temp,lastBackup))return winerr(D("Could not finish the backup. ","Die Sicherung konnte nicht abgeschlossen werden. "),temp);

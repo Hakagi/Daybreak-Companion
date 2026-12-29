@@ -13,8 +13,12 @@ static int shellJob(int job){
  if(!mkdir1(toolDir)||(attr(toolDir)&0x400))return fail(D("Packages folder unavailable.","Der Ordner „Packages“ ist nicht verfügbar."),0);
  stamp(ts);set(tmp,job==INSTALL?L"ME3-":job==IMPORT?L"Import-":L"Query-");add(tmp,ts);
  if(!join(toolResult,toolDir,tmp))return fail(D("Packages path too long.","Der Pfad zum Ordner „Packages“ ist zu lang."),0);
- S action=job==CHECKUP?L"updates":job==SHORTCUT?L"shortcut":job==IMPORT?L"import":L"install";
- S input=job==CHECKUP?(repoOK(repoName)?repoName:L""):job==SHORTCUT?appExe:job==IMPORT?importFile:L"";
+ if(job==APPUPDATE){
+  Path name;set(name,L"DaybreakCompanion-v");add(name,latest[2]);
+  if(!eq(repoName,L"Hakagi/Daybreak-Companion")||!newer(latest[2],L"2.4.0")||!join(toolResult,folder,name))return fail(L"Invalid Companion release.",0);
+ }
+ S action=job==APPUPDATE?L"companion":job==CHECKUP?L"updates":job==SHORTCUT?L"shortcut":job==IMPORT?L"import":L"install";
+ S input=job==APPUPDATE?latest[2]:job==CHECKUP?(repoOK(repoName)?repoName:L""):job==SHORTCUT?appExe:job==IMPORT?importFile:L"";
  static W args[32500];set(args,L"\"");add(args,exe);add(args,L"\" -NoLogo -NoProfile -NonInteractive -Command \"");add(args,script);add(args,L"\"");
  Startup si={0};si.cb=sizeof si;Process p={0};
  int ok=SetEnvironmentVariableW(L"DBC_ACTION",action)&&SetEnvironmentVariableW(L"DBC_INPUT",input)&&SetEnvironmentVariableW(L"DBC_OUT",toolResult)
@@ -26,6 +30,7 @@ static int shellJob(int job){
  else code=18;
  CloseHandle(p.process);
  if(code){
+  if(job==APPUPDATE)return fail(code==21?D("No matching stable ZIP and SHA-256 digest. Use GitHub Releases.","Passende stabile ZIP oder SHA-256 fehlt. Prüfe GitHub Releases."):code==22?D("Update destination exists or is linked. Check the folder.","Ziel existiert oder ist verknüpft. Prüfe den Ordner."):code==23?D("Update verification failed. Keep your current copy.","Prüfung fehlgeschlagen. Behalte die aktuelle Version."):D("Update incomplete. Check the folder and GitHub releases.","Update unvollständig. Prüfe Ordner und GitHub Releases."),0);
   switch(code){
    case 11:return fail(D("Official portable ZIP or SHA-256 metadata unavailable. Install ME3 manually from its official release.","Die offizielle portable ZIP oder die SHA-256-Prüfsumme fehlt. Installiere ME3 manuell von der offiziellen Downloadseite."),0);
    case 13:return fail(D("The ME3 download did not match the official checksum. Nothing was installed. Do not use this ZIP.","Die Prüfsumme des ME3-Downloads stimmt nicht mit der offiziellen Prüfsumme überein. Es wurde nichts installiert. Verwende diese ZIP-Datei nicht."),0);
@@ -50,7 +55,7 @@ static W nearby[60];
 static void localReleases(S d){
  Path glob;if(!join(glob,d,L"DaybreakCompanion-v*-win64.zip"))return;
  Find e;H h=FindFirstFileW(glob,&e);if(h==BAD)return;
- do{W v[60];if(!(e.attr&16)&&version(e.name,v)&&newer(v,L"2.3.1")&&(!*nearby||newer(v,nearby)))set(nearby,v);}while(FindNextFileW(h,&e));
+ do{W v[60];if(!(e.attr&16)&&version(e.name,v)&&newer(v,L"2.4.0")&&(!*nearby||newer(v,nearby)))set(nearby,v);}while(FindNextFileW(h,&e));
  FindClose(h);
 }
 static void updateInfo(void){
@@ -61,4 +66,19 @@ static void updateSummary(void){
  set(summaryVersion,L"ME3 ");add(summaryVersion,*latest[0]?latest[0]:L"—");
  add(summaryVersion,L"   /   Daybreak ");add(summaryVersion,*latest[1]?latest[1]:L"—");
  add(summaryVersion,L"   /   App ");add(summaryVersion,*latest[2]?latest[2]:*nearby?nearby:L"—");
+}
+
+static int startRemoval(void){
+ Path dir,exe;W id[32];static W cmd[32500];U size=GetSystemDirectoryW(dir,P);
+ if(!size||size>=P||!join(exe,dir,L"WindowsPowerShell\\v1.0\\powershell.exe")||!file(exe))
+  return fail(D("Windows PowerShell is required for the removal preview.","Für die Vorschau ist Windows PowerShell erforderlich."),0);
+ wsprintfW(id,L"%u",GetCurrentProcessId());
+ set(cmd,L"\"");add(cmd,exe);add(cmd,L"\" -NoLogo -NoProfile -STA -Command \"");
+ if(!add(cmd,maintenance)||!add(cmd,L"\""))return fail(L"Removal preview too large.",0);
+ Startup si={0};si.cb=sizeof si;Process proc={0};
+ int ok=SetEnvironmentVariableW(L"DBC_PARENT",id)&&SetEnvironmentVariableW(L"DBC_EXE",appExe)&&
+  CreateProcessW(exe,cmd,0,0,0,0x08000000,0,dir,&si,&proc);
+ SetEnvironmentVariableW(L"DBC_PARENT",0);SetEnvironmentVariableW(L"DBC_EXE",0);
+ if(!ok)return winerr(L"Could not open removal preview. ",exe);
+ CloseHandle(proc.thread);CloseHandle(proc.process);return 1;
 }

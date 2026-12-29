@@ -76,9 +76,9 @@ static S analysisText(void){
  }
  return diagnosis(logTail);
 }
-static int exportReport(void){
+static void supportText(W *out){
  // Only literal status labels, parsed version digits and the check code may leave this function.
- W t[512];Note msg;set(msg,D("Daybreak Companion 2.3.1 | Windows x64\r\nMode: ","Daybreak Companion 2.3.1 | Windows x64\r\nModus: "));
+ W t[512];Note msg;set(msg,D("Daybreak Companion 2.4.0 | Windows x64\r\nMode: ","Daybreak Companion 2.4.0 | Windows x64\r\nModus: "));
  add(msg,loose?L"MMV":D("Full","Komplett"));add(msg,L"\r\n");
  for(int i=0;i<4;i++){
   S v=i==0?gameVersion:i==1?modVersion:i==2?meVersion:seamVersion;
@@ -86,7 +86,12 @@ static int exportReport(void){
  }
  wsprintfW(t,D("Steam running: %d | Game running: %d | Modules visible: %d\r\nME3: %d | Seamless: %d | Fix: %d | Redirector: %d | Extra DLLs: %d\r\n","Steam läuft: %d | Spiel läuft: %d | Module sichtbar: %d\r\nME3: %d | Seamless: %d | Fix: %d | Redirector: %d | Zusätzliche DLLs: %d\r\n"),steam,gameLive,live.observed==1,live.host,live.seamless==1,live.fix,live.redirect,live.extras);
  add(msg,t);add(msg,D("Party size: ","Gruppengröße: "));if(party>0){wsprintfW(t,L"%d",party);add(msg,t);}else add(msg,!party?D("Unavailable in INI","In dieser INI nicht verfügbar"):D("Unknown","Unbekannt"));
+ add(msg,*fpsPath?L"\r\nFPS mod: on":L"\r\nFPS mod: off");
  add(msg,D("\r\nComparison: ","\r\nVergleich: "));add(msg,*team?team:D("not run","nicht durchgeführt"));add(msg,D("\r\nAdvice: ","\r\nHinweis: "));add(msg,analysisText());add(msg,L"\r\n");
+ put(out,R,msg);
+}
+static int exportReport(void){
+ W t[64];Note msg;supportText(msg);
  stamp(t);add(t,L"-Report.txt");if(!join(reportPath,base,t))return 0;
  return writeNew(reportPath,msg);
 }

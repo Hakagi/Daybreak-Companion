@@ -1,5 +1,21 @@
 # Daybreak Companion
 
+**Windows 2.4.0 preview · Hakagi · Discord `Hakav`**
+
+The Windows download button below points to the previous release. This branch is for testing. Keep your original launcher and an independent save backup. The new preview is unsigned.
+
+- **Saves & party → Backup schedule** offers every launch (default), once daily per profile, ask each time, and manual only. See Backup storage for usage. Retention is separate.
+- **Compare setup** keeps DBC2 and adds DBC3 to compare components. Share a detailed code and paste the other player's code to see which settings and fingerprints differ. Unknown values need checking.
+- **Setup** includes an optional FPS mod selector. You supply a trusted x64 ME3-compatible FPS DLL and configure the limit in that mod. The option is off by default. Live FPS and game compatibility have yet to be verified. Use only offline or with private Seamless sessions.
+- **Help** shows release notes, recovery guidance and a copyable Discord handle. **Profiles** can revalidate the paths and mode from an expedition you confirmed. Check versions and INI settings separately.
+- **Logs & history** tracks the last 30 launch events. **Support report** can copy a summary. Review it before posting.
+- **Settings** can check official stable updates. Startup checks are optional. Approved updates go into a separate folder after ZIP digest and version checks. Your previous copy stays available.
+- **Uninstall Companion** closes the app and opens a review window. Choose **No** to keep app data. Full removal includes recognized snapshots, including manual ones, imported packages, settings and recognized generated profiles from saved locations. Review every listed folder and back up important data elsewhere first. Active saves, external game files, original mods, edited external settings and untracked files are outside the cleanup scope.
+
+### Download checks
+
+If the EXE disappears, check Windows Security → Protection history or your antivirus quarantine. Leave protection on and report the exact detection, version and download source. Avoid restoring flagged files before investigation. Compare `Get-FileHash .\DaybreakCompanion.exe -Algorithm SHA256` with the release checksum. A match checks file identity only. For builds with GitHub provenance, use `gh attestation verify DaybreakCompanion.exe -R Hakagi/Daybreak-Companion`. See [the Windows build guide](Source/Build.txt) for test coverage.
+
 **Launch Daybreak for Elden Ring Nightreign with your existing Seamless Co-op setup.**
 
 Daybreak Companion is an unofficial Windows x64 launcher. It creates a separate Mod Engine 3 (ME3) profile so you can keep your original Daybreak launcher intact.
@@ -52,14 +68,14 @@ You supply the game, any required DLC and trusted mods. No game files or third-p
 
 ## Storage and uninstall
 
-Moving or deleting `DaybreakCompanion.exe` leaves your settings and backups on this PC. Press **Win + R**, paste either path and press **Enter**.
+Moving or manually deleting `DaybreakCompanion.exe` leaves your settings and backups on this PC. Press **Win + R**, paste either path and press **Enter**.
 
 - **Launcher data** — `%LOCALAPPDATA%\DaybreakCompanion` contains preferences, saved profiles, save and INI backups, imported packages, reports and the latest launch log.
 - **Game saves** — `%APPDATA%\Nightreign` contains your active saves. **Keep this folder when uninstalling Companion.**
 
 Companion writes generated `DB-Companion-*.me3` profiles beside the mod folder or original profile.
 
-### Remove Companion
+### Manual removal for older versions
 
 1. Close the game and exit Companion, including from the system tray.
 2. Delete the launcher EXE and any desktop shortcut you created. You can use your original launcher again. Removing Companion leaves any INI edits in place.
@@ -91,7 +107,7 @@ Companion writes generated `DB-Companion-*.me3` profiles beside the mod folder o
 
 ## Report a bug
 
-Click **Report a bug** in Windows 2.3.1 or Linux preview 3, or choose a form here.
+Click **Report a bug** in Windows 2.3.1 or later or Linux preview 3, or choose a form here.
 
 - [Windows bug report](https://github.com/Hakagi/Daybreak-Companion/issues/new?template=windows.yml)
 - [Linux bug report](https://github.com/Hakagi/Daybreak-Companion/issues/new?template=linux.yml)

@@ -1,1 +1,1 @@
-9e36c2892fa59c9471a31d896901fe342c9495e3c399a3fd633e2c039eb89994  DaybreakCompanion.exe
+74ae4357fb58fc426501a690e7ebf443cc2f8a967e3e852def64b5c6cca923d0  DaybreakCompanion.exe

@@ -1,5 +1,29 @@
-﻿DAYBREAK COMPANION 2.3.1  /  WINDOWS x64
+﻿DAYBREAK COMPANION 2.4.0  /  WINDOWS x64
 Inoffizieller Launcher für Nightreign
+
+Von Hakagi  /  Discord  Hakav  /  Hilfe > Discord-Namen kopieren
+
+Neu in 2.4
+----------
+Unter „Saves & Koop → Sicherungsplan“ wählst du für alle Profile zwischen
+jedem Start, einmal täglich je Profil, Nachfragen und nur manueller Sicherung.
+„Speicherbedarf“ zeigt die Größe deiner Sicherungen. INI-Sicherungen bleiben
+aktiv. Über „Setup vergleichen“ kannst du einen DBC3-Code kopieren oder
+einfügen. Ein Ausrufezeichen markiert Abweichungen, ein Fragezeichen
+unbekannte Werte. Prüfe auch DLC und Dateien, die der Code nicht erfasst.
+„Hilfe“ bietet eine Checkliste. „Profile“ kann die zuletzt bestätigten Pfade
+und den Modus prüfen und übernehmen. Das ändert keine Spielstände.
+Unter „Einrichtung“ kannst du eine vertrauenswürdige externe FPS-Mod-DLL
+für ME3 wählen. Standardmäßig ist sie aus. Stelle das Limit im Mod ein.
+Nur offline oder mit Seamless verwenden. Die Integration ist experimentell.
+Unter „Einstellungen“ kannst du nach Companion-Updates suchen. Bestätigte
+Updates werden nach der Prüfsummenkontrolle in einem neuen Ordner entpackt.
+„Deinstallieren“ öffnet eine englische Vorschau. „No“ entfernt nur diese
+App mit zugehörigen Dateien. „Yes“ umfasst auch erkannte lokale Daten aller
+Profile, manuelle Sicherungen und importierte Pakete. Prüfe die Liste und
+sichere Wichtiges separat. Aktive Spielstände bleiben erhalten.
+Bei Virenwarnungen den Schutzverlauf prüfen und den Fund melden.
+„Neuigkeiten“ zeigt die Änderungen nach dem Update erneut an.
 
 Sprache ändern
 --------------
@@ -57,7 +81,7 @@ Erste Schritte
 
 Spielstände und Einstellungen
 -----------------------------
-Vor dem Start sichert die App den vorhandenen Ordner %APPDATA%\Nightreign
+Standardmäßig sichert die App vor dem Start den vorhandenen Ordner %APPDATA%\Nightreign
 mit den Spielständen aller Konten. Sichere abweichende Speicherorte
 selbst. Behalte außerdem eine unabhängige Kopie deiner Spielstände.
 Verwende modifizierte Spielstände niemals im offiziellen Online-Modus.

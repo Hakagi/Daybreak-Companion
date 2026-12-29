@@ -66,8 +66,9 @@ static void banner(H dc){
   seg(dc,x+4,y-12,x+4,y,0x101923,2);fill(dc,x+3,y+8,2,4,0xc7a66f);
  }
  ridge(dc,near,LEN(near),0x0e151f);
- text(dc,29,11,550,23,0,L"N I G H T R E I G N     /     C O - O P      •      2.3.1",0xe6c58d);
+ text(dc,29,11,550,23,0,L"N I G H T R E I G N     /     C O - O P      •      2.4.0",0xe6c58d);
  text(dc,27,32,515,53,4,brand,0xfff4de);
+ text(dc,30,83,450,22,5,L"By Hakagi    /    Discord · Hakav",0xe2cfad);
 }
 static S title(int i){
  return i==GAME?L"Nightreign":i==DAY?L"Daybreak":i==ME?L"Mod Engine 3":L"Seamless Co-op";
@@ -89,7 +90,7 @@ static S caption(int id){
  case BUGFORM:return T("Report a bug","إبلاغ عن خلل","ڕاپۆرتی هەڵە","Fehler melden");
  case HELP:return T("Help","مساعدة","یارمەتی","Hilfe");
  case CHECK:return T("Compare setup","مقارنة الإعدادات","بەراوردکردن","Setup vergleichen");
- case LOGS:return T("Launch log","سجل التشغيل","تۆمار","Startprotokoll");
+ case LOGS:return T("Logs & history","سجل التشغيل","تۆمار","Startprotokoll");
  case PLAY:return (busy==DEEP||busy==DETECT)?T("Stop scan","إيقاف البحث","وەستاندن","Suche stoppen"):busy?T("Working…","جارٍ التنفيذ…","چاوەڕێ بە…","In Arbeit…"):gameLive?T("Check session","فحص الجلسة","پشکنینی دانیشتن","Sitzung prüfen"):waiting?T("Starting…","جارٍ التشغيل…","دەست پێ دەکات…","Start läuft…"):T("Play co-op    ›","العب مع أصدقائك","یاری بە هاوبەشی","Koop starten    ›");
  case GUIDE:return T("Setup wizard","معالج الإعداد","ڕێبەری دامەزراندن","Setup-Assistent");
  case DEEPSCAN:return T("Deep scan","بحث عميق","پشکنینی قووڵ","Tiefensuche");
@@ -98,7 +99,7 @@ static S caption(int id){
  case DEPS:return T("Check files","فحص الملفات","پشکنینی فایلەکان","Dateien prüfen");
  case UPDATE:return T("Check for updates","فحص التحديثات","پشکنینی نوێکاری","Updates suchen");
  case DIAG:return T("Diagnose","تشخيص","دۆزینەوەی کێشە","Diagnose");
- case EXPORT:return T("Export report","تصدير تقرير","هەناردەی ڕاپۆرت","Bericht exportieren");
+ case EXPORT:return T("Support report","تصدير تقرير","هەناردەی ڕاپۆرت","Bericht exportieren");
  case SNAP:return T("Back up now","نسخة احتياطية","کۆپیی پارێزراو","Jetzt sichern");
  case RESTORE:return T("Restore…","استعادة…","گەڕاندنەوە…","Wiederherstellen…");
  case KEEP:return T("Retention","الاحتفاظ","ماوەی هێشتنەوە","Aufbewahrung");
@@ -115,7 +116,13 @@ static S caption(int id){
  case AUTOUPDATE:return T("Auto-check","فحص تلقائي","پشکنینی خۆکار","Updateprüfung");
  case MANAGE:return T("Profiles","الملفات الشخصية","پرۆفایلەکان","Profile");
  case ABOUT:return T("Branding","اسم المشغّل","ناوی بەرنامە","Titel ändern");
- case SAVEEDIT:return T("Save changes","حفظ التغييرات","پاشەکەوتکردن","Änderungen speichern");
+ case FPSMOD:return *fpsPath?T("FPS mod · On","تعديل FPS مفعل","FPS چالاک","FPS-Mod · Ein"):T("FPS mod · Off","تعديل FPS متوقف","FPS ناچالاک","FPS-Mod · Aus");
+ case NEWS:return T("What’s new","ما الجديد","نوێکارییەکان","Neuigkeiten");
+ case FREQ:return T("Backup schedule","جدول النسخ","خشتەی کۆپی","Sicherungsplan");
+ case SPACE:return T("Backup storage","مساحة النسخ","قەبارەی کۆپی","Speicherbedarf");
+ case REMOVEAPP:return T("Uninstall Companion…","إزالة البرنامج","سڕینەوەی بەرنامە","Deinstallieren…");
+ case APPVER:return T("Check Companion updates","تحديثات المشغّل","نوێکردنەوەی بەرنامە","Companion-Updates prüfen");
+ case SAVEEDIT:if(editor==5)return D("Compare","Vergleichen");return T("Save changes","حفظ التغييرات","پاشەکەوتکردن","Änderungen speichern");
  case DISCARD:return T("Cancel","إلغاء","پاشگەزبوونەوە","Abbrechen");
  default:return T("Select","اختيار","هەڵبژاردن","Auswählen");
  }
@@ -208,8 +215,8 @@ static void homePage(H dc){
 static void render(H dc){
  fill(dc,0,0,WIDE,TALL,0x0e151f);banner(dc);
  if(editor){
-  text(dc,26,125,910,39,3,editor==1?L"Seamless Co-op    /    nrsc_settings.ini":editor==2?T("Profile name","اسم الملف الشخصي","ناوی پرۆفایل","Profilname"):editor==3?T("Launcher title","اسم المشغّل","ناوی بەرنامە","Fenstertitel"):L"GitHub    /    owner/repository",0xffe4ae);
-  text(dc,28,528,892,29,1,editor==1?T("The app will back up the current INI file before saving your changes.","سيتم الاحتفاظ بنسخة من الإعدادات الحالية.","کۆپییەکی ڕێکخستنەکانی ئێستا دەپارێزرێت.","Vor dem Speichern wird eine Sicherungskopie der aktuellen INI-Datei angelegt."):editor==4?T("Enter a public GitHub repository or leave this field blank to check for launcher updates locally.","مستودع عام اختياري. اتركه فارغا للفحص المحلي.","ڕیپۆی گشتی ئارەزوومەندانەیە.","Öffentliches GitHub-Repository. Für die lokale Updatesuche lässt du dieses Feld leer."):T("Names are stored only on this PC.","يحفظ الاسم على هذا الجهاز فقط.","ناوەکان تەنیا لێرە پاشەکەوت دەکرێن.","Die Namen werden nur auf diesem PC gespeichert."),0xc6d2e1);
+  text(dc,26,125,910,39,3,editor==5?D("Paste your friend’s DBC3 code","DBC3-Code eines Freundes einfügen"):editor==1?L"Seamless Co-op    /    nrsc_settings.ini":editor==2?T("Profile name","اسم الملف الشخصي","ناوی پرۆفایل","Profilname"):editor==3?T("Launcher title","اسم المشغّل","ناوی بەرنامە","Fenstertitel"):L"GitHub    /    owner/repository",0xffe4ae);
+  text(dc,28,528,892,29,1,editor==5?D("Only paste a DBC3 code. Never paste a password.","Nur einen DBC3-Code eingeben. Kein Passwort."):editor==1?T("The app will back up the current INI file before saving your changes.","سيتم الاحتفاظ بنسخة من الإعدادات الحالية.","کۆپییەکی ڕێکخستنەکانی ئێستا دەپارێزرێت.","Vor dem Speichern wird eine Sicherungskopie der aktuellen INI-Datei angelegt."):editor==4?T("Enter a public GitHub repository or leave this field blank to check for launcher updates locally.","مستودع عام اختياري. اتركه فارغا للفحص المحلي.","ڕیپۆی گشتی ئارەزوومەندانەیە.","Öffentliches GitHub-Repository. Für die lokale Updatesuche lässt du dieses Feld leer."):T("Names are stored only on this PC.","يحفظ الاسم على هذا الجهاز فقط.","ناوەکان تەنیا لێرە پاشەکەوت دەکرێن.","Die Namen werden nur auf diesem PC gespeichert."),0xc6d2e1);
   return;
  }
  fill(dc,26,171,908,1,0x283547);
@@ -229,10 +236,12 @@ static void render(H dc){
  fill(dc,29,535,3,44,color);
  text(dc,45,530,883,25,2,heading,color);label(dc,box(45,555,884,27),1,subline,0xb7c6d7,(busy==DEEP||busy==DETECT)?0x4000:0x8000);
  fill(dc,25,596,911,1,0x283547);
- text(dc,27,655,907,35,5,*team?team:tab==1?summaryVersion:T("Local profiles     /     Backups before launch     /     Unofficial Windows edition","ملفات محلية    /    نسخ احتياطي قبل التشغيل    /    إصدار غير رسمي","پرۆفایلی ناوخۆیی    /    پاشەکەوت پێش دەستپێکردن    /    وەشانی نافەرمی","Lokale Profile     /     Sicherung vor dem Start     /     Inoffizielle Windows-Version"),0x9db0c5);
+ text(dc,27,657,tab?400:907,35,5,tab>=2?cadence():*team?team:tab==1?summaryVersion:cadence(),0x9aafc7);
 }
 static int visible(int id){
  if(editor)return id==SAVEEDIT||id==DISCARD;
+ if(id>=FPSMOD)return tab==1;
+ if(id>=FREQ)return tab==(id<=SPACE?2:3);
  if(id>=SAVEEDIT)return 0;
  if(id>=GUIDE)return tab==1+(id-GUIDE)/8;
  if(id>=FULL&&id<=SCAN)return !tab;
@@ -243,6 +252,7 @@ static void paintButton(Draw *d){
  H dc=d->dc;int main=id==PLAY||id==SAVEEDIT,on=(id<=TAB3&&id==tab)||id==(loose?MMV:FULL);
  int panel=(id>=FULL&&id<=SCAN)||(id>=GUIDE&&id<=ABOUT);
  U fg=main?0x162031:on?0xffe4ae:0xd9e3ee,bg=main?0xefcb8d:on?0x373128:0x202f41,stroke=main?0xf8dba9:on?0xc9a366:0x384b61;
+ if(id==REMOVEAPP)fg=0xffae96;
  if(d->state&4){fg=0x9caec2;bg=0x243243;stroke=0x324254;}
  if(d->state&1)bg=main?0xd0ad76:0x35465a;
  H b=CreateSolidBrush(rgb(panel?0x15212e:0x0e151f));FillRect(dc,&d->rect,b);DeleteObject(b);
@@ -269,6 +279,9 @@ static void buildUI(void){
  for(int i=0;i<4;i++)button(SEL0+i,475,264+i*65,104,33);
  button(CHECK,25,613,180,42);button(LOGS,216,613,156,42);button(HELP,383,613,96,42);button(BUGFORM,490,613,155,42);button(PLAY,656,610,280,47);
  for(int i=GUIDE;i<=ABOUT;i++)button(i,42+466*((i-GUIDE)%8/4),259+65*((i-GUIDE)%4),168,38);
+ button(FPSMOD,435,662,245,32);button(NEWS,690,662,245,32);
+ button(FREQ,435,662,245,32);button(SPACE,690,662,245,32);
+ button(APPVER,435,662,245,32);button(REMOVEAPP,690,662,245,32);
  button(SAVEEDIT,625,608,311,47);button(DISCARD,26,610,169,44);
  editorBox=CreateWindowExW(0x200,L"EDIT",L"",0x40b110c4,px(26),px(174),px(908),px(342),window,(H)5000,GetModuleHandleW(0),0);
  SendMessageW(editorBox,0x30,(Q)font[1],0);
@@ -279,7 +292,7 @@ static void redraw(void){
   int show=visible(i);ShowWindow(buttons[i],show?5:0);
   if(show){
    int enabled=!busy||((busy==DEEP||busy==DETECT)&&i==PLAY);
-   if((waiting||gameLive||meProcess)&&((i>=FULL&&i<=SCAN)||i==PROFILES||i==MANAGE||i==GUIDE||i==AUTOME||i==ARCHIVE||i==DEEPSCAN||i==INI||i==PARTY||i==RESTORE||i==SNAP))enabled=0;
+   if((waiting||gameLive||meProcess)&&((i>=FULL&&i<=SCAN)||i==FPSMOD||i==REMOVEAPP||i==PROFILES||i==MANAGE||i==GUIDE||i==AUTOME||i==ARCHIVE||i==DEEPSCAN||i==INI||i==PARTY||i==RESTORE||i==SNAP))enabled=0;
    if(i==PARTY&&party<1)enabled=0;
    EnableWindow(buttons[i],enabled);SetWindowTextW(buttons[i],caption(i));InvalidateRect(buttons[i],0,0);
   }
@@ -294,5 +307,5 @@ static void summary(void){
   W msg[80];wsprintfW(msg,T("%d of 4 paths selected","المسارات المحددة: %d من 4","%d لە ٤ ڕێڕەو هەڵبژێردراون","%d von 4 Pfaden ausgewählt"),count);
   status(0,msg,T("Use the setup wizard, select the missing files or drag them here.","استخدم معالج الإعداد أو اسحب الملفات المفقودة هنا.","ڕێبەری دامەزراندن بەکاربهێنە یان فایلەکان ڕابکێشە ئێرە.","Starte den Einrichtungsassistenten, wähle fehlende Dateien aus oder ziehe sie hierher."));
  }else if(multi)status(0,T("Review the highlighted matches","راجع المطابقات المحددة","ئەنجامەکان بپشکنە","Markierte Treffer prüfen"),T("Click Select to review each highlighted path before playing.","راجع المسارات المميزة قبل التشغيل.","پێش دەستپێکردن ڕێڕەوەکان بپشکنە.","Klicke vor dem Start bei den markierten Pfaden auf „Auswählen“ und prüfe die Treffer."));
- else status(1,T("All four paths selected","تم اختيار المسارات الأربعة","هەر چوار ڕێڕەو هەڵبژێردران","Alle vier Pfade ausgewählt"),T("Play co-op checks files and backs up saves. Compare setup copies your group code.","التشغيل يفحص الملفات وينسخ الحفظ احتياطيا. قارن رمز الإعداد مع فريقك.","پێش یاری فایلەکان دەپشکنرێن و پاشەکەوت دەکرێن. کۆدەکە لەگەڵ تیمەکەت بەراورد بکە.","„Koop starten“ prüft die Dateien und sichert deine Spielstände. „Setup vergleichen“ kopiert den Gruppencode."));
+ else status(1,T("All four paths selected","تم اختيار المسارات الأربعة","هەر چوار ڕێڕەو هەڵبژێردران","Alle vier Pfade ausgewählt"),T("Compare your setup with friends. Review backup options under Saves & party.","قارن الإعدادات مع الأصدقاء وراجع جدول النسخ الاحتياطي.","ڕێکخستنەکان بەراورد بکە و خشتەی کۆپی بپشکنە.","Vergleicht eure Einstellungen. Den Sicherungsplan findest du unter „Saves & Koop“."));
 }

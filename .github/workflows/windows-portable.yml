@@ -1,0 +1,69 @@
+name: Windows portable build and proof
+on:
+  workflow_dispatch:
+  push:
+    branches: [preview/windows-2.4, main]
+    paths: ['Source/**', 'Readme.txt', 'Kurzanleitung.txt', '.github/workflows/windows-portable.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    container: debian:13
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build Windows x64 and test with sanitizers
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends gcc libc6-dev binutils python3 inkscape fonts-dejavu-core
+          mkdir -p dist/Source
+          cp Source/* dist/Source/
+          cp Readme.txt Kurzanleitung.txt LICENSE.txt dist/Source/
+          cd dist/Source
+          sh test.sh
+          sh compile.sh
+          python3 release.py
+          cp DaybreakCompanion.exe ..
+          cd ..
+          sha256sum DaybreakCompanion*.zip DaybreakCompanion.exe > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-candidate
+          path: |
+            dist/*.zip
+            dist/DaybreakCompanion.exe
+            dist/SHA256SUMS.txt
+  smoke:
+    needs: build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-candidate
+      - name: Verify ZIP and run offline Windows PowerShell tests
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Expand-Archive -Path DaybreakCompanion-v2.4.0-win64.zip -DestinationPath portable
+          if ((Get-FileHash portable/DaybreakCompanion.exe).Hash -ne (Get-FileHash DaybreakCompanion.exe).Hash) {throw 'EXE mismatch'}
+          & ./portable/Source/Test-Zip.ps1
+          & ./portable/Source/Test-Maintenance.ps1
+          exit 0
+  attest:
+    needs: smoke
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-candidate
+      - uses: actions/attest@v4
+        with:
+          subject-path: |
+            DaybreakCompanion.exe
+            DaybreakCompanion-v2.4.0-win64.zip

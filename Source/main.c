@@ -7,6 +7,7 @@
 #include "saves.h"
 #include "live.h"
 #include "packages.h"
+#include "extras.h"
 #include "ui.h"
 #include "interaction.h"
 #include "actions.h"
@@ -15,17 +16,19 @@ static U worker(H arg){
  switch(task){
  case DETECT:case DEEP:deepScan=(task==DEEP);detect(&pending,loose);deepScan=0;break;
  case START:
-  ok=snapshot()&&writeProfile(loose)&&remember();
+  ok=beforePlay()&&writeProfile(loose)&&remember();
   if(ok&&running(L"nightreign.exe"))ok=fail(D("Nightreign is already running. Close it first.","Nightreign läuft bereits. Schließe es zuerst."),0);
   if(ok&&snapCount)prune();
   if(ok)ok=launch(&paths);
   break;
+ case USAGE:storage();break;
+ case APPUPDATE:ok=shellJob(task);break;
  case BACKNOW:ok=snapshotAs(1);break;
  case RECOVER:ok=recover();break;
  case REPORT:ok=exportReport();break;
  case INSTALL:case IMPORT:case CHECKUP:case SHORTCUT:ok=shellJob(task);break;
  default:
-  ok=prepare(&paths,loose,task==COMPARE)&&checkImages(&paths);
+  ok=prepare(&paths,loose,task==COMPARE)&&checkImages(&paths)&&addFps(task==COMPARE);
   if(ok&&task==COMPARE){BYTE size=(BYTE)(party>0?party:0);contentID=hashBytes(contentID,&size,1);}
   if(ok&&(task==COMPARE||task==VERIFY))ok=remember();
  }
@@ -39,7 +42,8 @@ static void run(int task){
  if(task==COMPARE||task==VERIFY||task==PLAN)refreshFiles();
  S label=task==DETECT?T("Looking for game files…","جارٍ البحث عن الملفات…","گەڕان بەدوای فایلەکان…","Spieldateien werden gesucht…"):
  task==DEEP?T("Searching drives…","فحص الأقراص…","پشکنینی دیسکەکان…","Laufwerke werden durchsucht…"):
- task==START?T("Backing up saves and starting ME3…","نسخ ملفات الحفظ وبدء ME3…","کۆپیکردن و دەستپێکردنی ME3…","Spielstände werden gesichert und ME3 wird gestartet…"):
+ task==START?T("Preparing launch…","نسخ ملفات الحفظ وبدء ME3…","کۆپیکردن و دەستپێکردنی ME3…","Start wird vorbereitet…"):
+ task==APPUPDATE?D("Verifying Companion update…","Companion-Update wird geprüft…"):
  task==COMPARE?T("Comparing game and mods…","مقارنة الملفات…","بەراوردکردنی مۆدەکان…","Spiel und Mods werden verglichen…"):
  task==CHECKUP?T("Checking releases…","فحص التحديثات…","پشکنینی نوێکاری…","Versionen werden geprüft…"):
  task==INSTALL?T("Downloading and verifying ME3…","تنزيل ME3 والتحقق منه…","داگرتن و پشکنینی ME3…","ME3 wird heruntergeladen und geprüft…"):
@@ -48,7 +52,7 @@ static void run(int task){
  task==BACKNOW?T("Copying saves…","نسخ الحفظ…","کۆپیکردنی پاشەکەوت…","Spielstände werden kopiert…"):T("Checking setup…","فحص الإعداد…","پشکنینی ڕێکخستن…","Einrichtung wird geprüft…");
  status(0,label,T("Please leave this window open.","اترك النافذة مفتوحة.","تکایە پەنجەرەکە مەداخە.","Lass dieses Fenster bitte geöffnet."));
  H h=CreateThread(0,0,worker,(H)(Q)task,0,0);
- if(!h){busy=0;repairing=0;includeUSB=0;wizard=0;winerr(D("Windows could not start this task.","Windows konnte diesen Vorgang nicht starten."),0);showError();}else CloseHandle(h);
+ if(!h){if(restoringSetup){paths=priorPaths;loose=priorMode;restoringSetup=0;refreshPaths();}busy=0;repairing=0;includeUSB=0;wizard=0;winerr(D("Windows could not start this task.","Windows konnte diesen Vorgang nicht starten."),0);showError();}else CloseHandle(h);
 }
 static void details(void){
  Note msg;set(msg,T("File checks passed","نجح فحص الملفات","فایلەکان پشکنران","Dateien erfolgreich geprüft"));
@@ -60,7 +64,7 @@ static void details(void){
  add(msg,externalList?L"\r\nnrsc.dll   /   dlllist.txt":L"\r\nnrsc.dll   /   ME3 • load_early");
  if(oldBuild)add(msg,T("\r\nOlder build detected. Check ME3 and Nightreign compatibility.","\r\nإصدار قديم. تحقق من التوافق.","\r\nوەشانی کۆن. گونجان بپشکنە.","\r\nÄltere Version erkannt. Prüfe, ob ME3 und Nightreign kompatibel sind."));
  add(msg,T("\r\n\r\nVersions are estimates. Check the DLC, title screen and Steam invitations in the game.","\r\n\r\nالإصدارات تقديرية. تحقق من المحتوى والدعوات داخل اللعبة.","\r\n\r\nوەشانەکان خەمڵێنراون. بانگهێشت لە یاریدا تاقی بکەرەوە.","\r\n\r\nDie Versionsangaben sind Schätzungen. Prüfe im Spiel den DLC, den Titelbildschirm und die Steam-Einladungen."));
- info(msg,0x40);
+ add(msg,L"\r\n");add(msg,compatibility());info(msg,0x40);
 }
 static void fallback(void){
  if(loose||gameLive||meProcess||waiting||busy||!paths.file[DAY][0])return;
@@ -70,7 +74,13 @@ static void fallback(void){
 }
 static void finished(int task,int ok){
  busy=0;
+ if(task==VERIFY&&restoringSetup){
+  restoringSetup=0;
+  if(!ok){paths=priorPaths;loose=priorMode;refreshPaths();}
+  else {zero(ambiguous,sizeof ambiguous);zero(quality,sizeof quality);}
+ }
  if(!ok){
+  if(task==PLAN||task==START){Note reason;set(reason,error);logEvent(task==PLAN?L"Preflight failed":L"Start failed");set(error,reason);}
   wizard=0;autoQuery=0;showError();
   if((task==VERIFY||task==PLAN)&&(findstr(error,L"daybreak")||findstr(error,L"redirector")||findstr(error,L"profile")||findstr(error,L"profil")))fallback();
   return;
@@ -119,10 +129,13 @@ static void finished(int task,int ok){
   if(wizard){wizardNext();return;}
   status(1,T("Files added. Review your selection.","تمت الإضافة. راجع اختيارك.","فایل زیادکرا. هەڵبژاردنت بپشکنە.","Dateien hinzugefügt. Prüfe deine Auswahl."),toolResult);return;
  }
+ if(task==USAGE){status(1,caption(SPACE),cadence());info(usageMessage,64);return;}
+ if(task==APPUPDATE){status(1,D("Verified update installed. Quit and open the new EXE.","Update geprüft. Beende die App und öffne die neue EXE."),toolResult);openPath(toolResult);return;}
  if(task==CHECKUP){
-  updateInfo();updateSummary();int found=newer(latest[2],L"2.3.1")||newer(latest[0],meVersion)||newer(latest[1],modVersion)||*nearby;
+  updateInfo();updateSummary();int found=newer(latest[2],L"2.4.0")||newer(latest[0],meVersion)||newer(latest[1],modVersion)||*nearby;
   status(found?1:0,found?T("Updates available","تتوفر تحديثات","نوێکاری هەیە","Updates verfügbar"):T("Latest versions  /  — means unavailable","أحدث الإصدارات / — غير متوفر","دوایین وەشان / — بەردەست نییە","Neueste Versionen  /  — bedeutet „nicht verfügbar“"),summaryVersion);
   if(!autoQuery)updatePopup();
+  offerUpdate();
   autoQuery=0;return;
  }
  if(task==SHORTCUT){status(1,T("Desktop shortcut created","تم إنشاء الاختصار","کورتە دروست کرا","Desktopverknüpfung erstellt"),appExe);return;}
@@ -132,6 +145,13 @@ static void finished(int task,int ok){
  if(task==VERIFY){status(oldBuild?0:1,T("File checks complete","اكتمل الفحص","پشکنین تەواو بوو","Dateiprüfung abgeschlossen"),oldBuild?D("Check version compatibility","Versionskompatibilität prüfen"):T("Profile saved. Click Play co-op when ready.","تم حفظ الاختيارات. يمكنك التشغيل.","پرۆفایل پاشەکەوت کرا. ئێستا یاری بکە.","Profil gespeichert. Klicke zum Spielen auf „Koop starten“."));details();return;}
  if(task==COMPARE){
   wsprintfW(team,L"DBC2-%s-%04X-%04X",loose?L"MMV":L"FULL",contentID>>16,contentID&65535);
+  if(compareAction>=2){
+   Path code;buildCode(code);
+   if(compareAction==3){Note result;int differences=compareDetail(code,friendCode,result);if(differences>=0)info(result,differences?48:64);summary();}
+   else if(clipboard(code))status(1,D("DBC3 copied","DBC3 kopiert"),D("Send to a friend. Choose Compare setup to paste their code.","Sende den Code und vergleiche unter Setup vergleichen."));
+   else info(code,64);
+   return;
+  }
   int copied=clipboard(team);status(1,team,copied?T("Code copied. Compare it with your friends, then test the connection in the game.","تم النسخ. قارن الرمز مع أصدقائك. التطابق لا يضمن الاتصال.","کۆپی کرا. لەگەڵ هاوڕێکانت بەراورد بکە.","Code kopiert. Vergleicht eure Codes und testet die Verbindung im Spiel."):T("Compare this code with friends.","قارن الرمز مع أصدقائك.","کۆدەکە بەراورد بکە.","Vergleiche diesen Code mit deinen Freunden."));return;
  }
  if(task==PLAN){
@@ -143,19 +163,27 @@ static void finished(int task,int ok){
   if(!confirmed||oldBuild){
    Note msg;set(msg,caption(loose?MMV:FULL));
    add(msg,L"\r\n\r\n");for(int i=0;i<4;i++){add(msg,title(i));add(msg,L"    ");add(msg,paths.file[i]);add(msg,L"\r\n");}
+   if(*fpsPath){add(msg,L"\r\nFPS DLL    ");add(msg,fpsPath);add(msg,L"\r\n");}
    if(oldBuild)add(msg,D("\r\nOlder game or ME3 version. Check compatibility before playing.\r\n","\r\nÄltere Spiel- oder ME3-Version. Prüfe vor dem Spielen die Kompatibilität.\r\n"));
    if(!fixSeen)add(msg,D("\r\nOnline-Fix   /   No standard marker.\r\n","\r\nOnline-Fix   /   Keine üblichen Merkmale erkannt.\r\n"));
    if(externalList)add(msg,D("\r\nSeamless via dlllist.txt\r\n","\r\nSeamless über dlllist.txt\r\n"));
-   add(msg,T("\r\nUse only trusted files. This unofficial mode may use a different save. Back up existing Nightreign saves, create a separate .me3 and launch now?","\r\nاستخدم ملفات موثوقة فقط. قد يختلف الحفظ. هل تريد نسخ الحفظ احتياطيا وإنشاء ملف تشغيل منفصل والبدء؟","\r\nتەنیا فایلە متمانەپێکراوەکان بەکاربهێنە. ڕەنگە پاشەکەوتەکان جیاواز بن. کۆپی بکرێن و یاری دەست پێ بکات؟","\r\nVerwende nur vertrauenswürdige Dateien. Dieser inoffizielle Modus nutzt eventuell einen anderen Spielstand. Vorhandene Nightreign-Spielstände sichern, eine eigene .me3-Datei erstellen und jetzt starten?"));
+   add(msg,L"\r\n");add(msg,caption(FREQ));add(msg,L"    /    ");add(msg,cadence());
+   add(msg,T("\r\nUse trusted files only. Saves can differ by mode. Create a separate profile and launch?","استخدم ملفات موثوقة. قد يختلف الحفظ. هل تريد التشغيل؟","فایلی متمانەپێکراو بەکاربهێنە. دەست پێ بکەیت؟","Nur vertrauenswürdige Dateien verwenden. Spielstände können abweichen. Separates Profil erstellen und starten?"));
    if(!confirm(msg)){summary();return;}
+  }
+  skipCopy=0;
+  if(schedule==ASK){
+   int answer=info(D("Back up saves before starting? Yes = back up, No = skip once, Cancel = stay here.","Vor dem Start sichern? Ja = sichern, Nein = einmal überspringen, Abbrechen = hier bleiben."),0x23);
+   if(answer!=6&&answer!=7){summary();return;}skipCopy=answer==7;
   }
   run(START);return;
  }
  if(task==START){
   activeDLLs=originalDLLs<48?originalDLLs:48;
   for(int j=0;j<activeDLLs;j++)set(activeNative[j],enabledNative[j]);
+  logEvent(skipCopy?L"Started / backup skipped":snapCount?L"Started / backed up":L"Started / no saves");
   confirmed=1;started=GetTickCount64();waiting=1;haveStarted=0;askFallback=0;
-  status(1,T("ME3 started. Waiting for Nightreign…","بانتظار اللعبة…","چاوەڕێی یاری…","ME3 wurde gestartet. Warten auf Nightreign…"),snapCount?T("Backup complete. Check the title before continuing.","اكتمل النسخ. تحقق من العنوان.","کۆپی کرا. ناونیشان بپشکنە.","Sicherung abgeschlossen. Prüfe zuerst den Titelbildschirm."):T("No existing save files found.","لا توجد ملفات حفظ سابقة.","هیچ پاشەکەوتێک نەدۆزرایەوە.","Keine vorhandenen Spielstände gefunden."));
+  status(1,T("ME3 started. Waiting for Nightreign…","بانتظار اللعبة…","چاوەڕێی یاری…","ME3 wurde gestartet. Warten auf Nightreign…"),skipCopy?D("Backup skipped by schedule.","Sicherung laut Plan übersprungen."):snapCount?T("Backup complete. Check the title before continuing.","اكتمل النسخ. تحقق من العنوان.","کۆپی کرا. ناونیشان بپشکنە.","Sicherung abgeschlossen. Prüfe zuerst den Titelbildschirm."):T("No existing save files found.","لا توجد ملفات حفظ سابقة.","هیچ پاشەکەوتێک نەدۆزرایەوە.","Keine vorhandenen Spielstände gefunden."));
  }
 }
 static int hidden,modal;
@@ -179,17 +207,17 @@ static void tickLive(void){
   prefsWrite();activeDLLs=0;
   if(haveStarted&&launchedPID==old.pid){
    haveStarted=0;
-   if(now-started<20000){status(2,T("Game closed early","أغلقت اللعبة مبكرا","یاری زوو داخرا","Spiel vorzeitig beendet"),analysisText());askFallback=!loose;}
+   if(now-started<20000){logEvent(L"Game closed early");status(2,T("Game closed early","أغلقت اللعبة مبكرا","یاری زوو داخرا","Spiel vorzeitig beendet"),analysisText());askFallback=!loose;}
    else status(1,T("Nightreign closed","تم إغلاق اللعبة","یاری داخرا","Nightreign wurde beendet"),T("Your playtime has been saved.","تم حفظ مدة اللعب.","کاتی یاری پاشەکەوت کرا.","Deine Spielzeit wurde gespeichert."));
   }
  }
  if(meProcess&&WaitForSingleObject(meProcess,0)==0){
   U code=0;GetExitCodeProcess(meProcess,&code);CloseHandle(meProcess);meProcess=0;
-  if(code&&!gameLive){W m[100];wsprintfW(m,D("ME3   /   Exit %u","ME3   /   Rückgabecode %u"),code);waiting=0;status(2,m,analysisText());askFallback=!loose;}
+  if(code&&!gameLive){W m[100];wsprintfW(m,L"ME3 error %u",code);logEvent(m);wsprintfW(m,D("ME3   /   Exit %u","ME3   /   Rückgabecode %u"),code);waiting=0;status(2,m,analysisText());askFallback=!loose;}
   redraw();
  }
  if(waiting&&now-started>45000){
-  waiting=0;status(0,T("Still waiting for the game","لم تبدأ اللعبة بعد","هێشتا چاوەڕێی یارین","Warten auf den Spielstart…"),analysisText());
+  waiting=0;logEvent(L"Startup timeout");status(0,T("Still waiting for the game","لم تبدأ اللعبة بعد","هێشتا چاوەڕێی یارین","Warten auf den Spielstart…"),analysisText());
   if(!meProcess)askFallback=!loose;
  }
  if((was!=gameLive||prev!=steam))redraw();
@@ -241,11 +269,11 @@ static int init(void){
  Path d;
  if(!env(home,L"USERPROFILE")||!env(local,L"LOCALAPPDATA")||!env(roam,L"APPDATA"))return 0;
  U n=GetModuleFileNameW(0,appExe,P);if(!n||n>=P)return 0;parent(folder,appExe);
- if(!join(base,local,L"DaybreakCompanion")||len(base)>P-128||!mkdir1(base))return 0;
+ if(!join(base,local,L"DaybreakCompanion")||len(base)>P-128||!mkdir1(base)||(attr(base)&0x400))return 0;
  join(backups,base,L"Backups");join(toolDir,base,L"Packages");join(optionsFile,base,L"options-v2.txt");join(feedFile,base,L"releases.txt");join(logname,base,L"last-launch.txt");
  prefsRead();loadSlot();
- if(!readtext(feedFile,repoName,P)){join(d,folder,L"releases.txt");readtext(d,repoName,P);}
- S clean=trim(repoName);if(repoOK(clean)){if(clean!=repoName)put(repoName,P,clean);}else *repoName=0;
+ if(!readtext(feedFile,repoName,P))set(repoName,L"Hakagi/Daybreak-Companion");
+ S clean=trim(repoName);if(repoOK(clean)){if(clean!=repoName)put(repoName,P,clean);}else set(repoName,L"Hakagi/Daybreak-Companion");
  join(d,home,L"Downloads");localReleases(d);localReleases(folder);updateSummary();autoPending=autoCheck;
  return 1;
 }
@@ -262,10 +290,10 @@ void entry(void){
  if(!RegisterClassExW(&wc))ExitProcess(3);
  U style=0x02ca0000;Rect rect=box(0,0,WIDE,TALL);AdjustWindowRectEx(&rect,style,0,0);
  int w=rect.r-rect.x,t=rect.b-rect.y;
- window=CreateWindowExW(0,wc.name,L"Daybreak Companion  2.3.1   /   Nightreign",style,(area.x+area.r-w)/2,(area.y+area.b-t)/2,w,t,0,0,h,0);
+ window=CreateWindowExW(0,wc.name,L"Daybreak Companion  2.4.0   /   Nightreign",style,(area.x+area.r-w)/2,(area.y+area.b-t)/2,w,t,0,0,h,0);
  if(!window){info(D("The launcher window could not open.","Das Launcher-Fenster lässt sich nicht öffnen."),0x10);ExitProcess(4);}
  taskbar=RegisterWindowMessageW(L"TaskbarCreated");buildUI();DragAcceptFiles(window,1);steam=running(L"steam.exe");gameLive=running(L"nightreign.exe");
- ShowWindow(window,1);UpdateWindow(window);SetTimer(window,1,1400,0);SetTimer(window,2,180,0);run(DETECT);
+ ShowWindow(window,1);UpdateWindow(window);noticeOnce();SetTimer(window,1,1400,0);SetTimer(window,2,180,0);run(DETECT);
  Msg msg;while(GetMessageW(&msg,0,0,0)>0){if(!IsDialogMessageW(window,&msg)){TranslateMessage(&msg);DispatchMessageW(&msg);}}
  ExitProcess(0);
 }

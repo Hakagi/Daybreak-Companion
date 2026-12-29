@@ -1,7 +1,28 @@
-﻿DAYBREAK COMPANION 2.3.1  /  WINDOWS x64
+﻿DAYBREAK COMPANION 2.4.0  /  WINDOWS x64
 Unofficial Nightreign launcher • Test build
 
 For instructions in German, see Kurzanleitung.txt.
+
+By Hakagi  /  Discord  Hakav  /  Help > Copy Discord handle
+This is an unsigned Windows preview. Use a separate portable folder.
+Keep your previous release. The two versions share local data.
+
+What's new in 2.4
+------------------
+After an upgrade, the launch notes appear once. Use Setup or Help to
+reopen them. Use Help > Recovery checklist to see missing or changed
+paths. For a previous confirmed expedition, use Profiles > Recheck
+last working setup. It validates the four stored paths and launch mode
+before using them. Check the preview carefully. This cannot roll back
+files, save progress, INI edits or your optional FPS selection.
+
+Use Setup > FPS mod to choose a trusted x64 ME3-compatible FPS DLL.
+This experimental integration starts disabled for each profile. No
+unlocker is bundled. Set FPS in the external mod's own configuration,
+keep its companion files together and use only one loader for it.
+Official matchmaking is unsupported. Disable the option to omit this
+extra DLL on the next launch. The original profile stays unchanged.
+The game version, FPS and real multiplayer have not been tested here.
 
 First run
 ---------
@@ -47,12 +68,18 @@ First run
    DB-Companion-*.me3 files live beside the mod folder or original profile.
    Keep your original .me3. Close the game if the wrong character appears.
 
-5. Click Compare setup. Paste your DBC2 code in your group chat and
+5. Click Compare setup > Copy short code. Paste your DBC2 code in your group chat and
    compare it with your friends' codes. The code checks the game EXE,
    ME3 EXE, Seamless DLL, regulation.bin, selected native DLLs, detected
    OnlineFix64.dll, loading method, mode and detected party size.
    Other assets, DLC, network settings and passwords need a separate
    check. This short code is for troubleshooting, not authentication.
+
+   For a detailed check on 2.4, choose Copy detailed code. Have your friend
+   paste it under Compare setup > Compare a friend’s DBC3 code. The rows
+   compare file fingerprints, mode, loading, integration and party size.
+   ! indicates a difference. ? indicates missing information. Extra DLLs
+   include the optional FPS mod. Matching files cannot ensure connectivity.
 
 6. Choose Play co-op and review the paths. Leave this app open or
    minimize it. Check your title screen and invite a friend the usual
@@ -122,13 +149,18 @@ Click Check for updates to query GitHub and Nexus Mods. Startup checks are off b
 default. Detected versions come from file metadata, package tags or
 filenames. They are estimates. Older versions can trigger warnings.
 An unavailable release or unknown version requires a manual check.
-The checker does not replace any files. Updates to the launcher itself
-use a configurable public GitHub releases repository. See Source\Build.txt.
+Settings > Check Companion updates includes the launcher. It defaults to
+Hakagi/Daybreak-Companion. Newer stable Windows builds from this repository
+can be installed after confirmation in a new folder next to the old build.
+The ZIP must match its GitHub SHA-256 digest and the product version must
+match. The new EXE is never started automatically. Switch shortcuts manually.
+Custom repositories only provide version checks. Checksums verify bytes,
+not software safety. The build remains unsigned.
 The app also recognizes newer DaybreakCompanion-v*-win64.zip filenames
 in your Downloads folder and beside the EXE. It does not open them.
 
 Click Diagnose to check the session and look for common errors in the
-latest launch log. Click Export report to open a local text file with
+latest launch log. Use Support report to copy a summary or open a local text file with
 status flags, versions, advice and the last comparison code, if available.
 Review the report before sharing it.
 The original Launch log may contain personal paths. Keep that file private.
@@ -136,7 +168,13 @@ No automatic diagnostic upload or direct Discord connection is included.
 
 Saves & party
 -------------
-Before launch, the app copies %APPDATA%\Nightreign, if present, including
+Choose Saves & party > Backup schedule. Every launch is the default.
+Daily per profile takes the first automatic backup each local calendar
+day per profile. Ask before launch offers Yes, No or Cancel. Manual only
+skips automatic backups. Use Back up now whenever you need a copy.
+The schedule applies to all profiles. INI backups remain enabled. Backup
+storage reports logical bytes under Backups, including unfinished copies.
+When a backup is due the app copies %APPDATA%\Nightreign, if present, including
 every account. It checks file sizes and stops if copying fails. Custom
 save locations need a separate backup. Keep an independent copy of your
 saves before trying a new setup. Keep modded saves out of official play.
@@ -177,9 +215,26 @@ the total playtime and app preferences. These stay on the current PC.
 
 Local data is under %LOCALAPPDATA%\DaybreakCompanion, including Backups,
 SettingsBackups, Packages, local preferences, reports and last-launch.txt.
-For a rollback, close v2 and open your original launcher. Keep the local
-data if you use v1, imported files or backups. The app does not undo INI
-edits automatically. Remove the shortcut separately if you made one.
+Logs & history lists the 30 most recent launch events and version estimates.
+For rollback, close Companion and open your previous portable version.
+
+Settings > Uninstall Companion opens a Windows PowerShell removal preview
+after Companion exits. No selects just this EXE, matching shortcut and
+unchanged distribution files. Yes also includes recognized local settings,
+reports, INI and save backups (including manual ones), imported packages
+and unchanged generated profiles found through saved paths. Check the list.
+Full cleanup applies to all profiles and copies sharing those folders.
+Entire listed folders are removed. Make an independent backup elsewhere.
+Removal asks Windows to recycle items. Recovery is not guaranteed.
+Cancel leaves the files alone. Active saves, original external mods and
+game files, external INI edits, separate downloads, modified or untracked
+files and other portable copies are outside the cleanup scope.
+
+If the EXE disappears, check your antivirus quarantine history. On Windows
+open Windows Security > Protection history. Keep protection enabled. Report
+the detection name, release number and source. Do not whitelist the program
+or restore a flagged EXE while the cause is unknown. Never post private
+paths or raw logs. Verify downloads against the published SHA-256 values.
 
 Share this original ZIP, including the license and source. Leave your
 personal settings, saves, logs and generated profiles on your own PC.

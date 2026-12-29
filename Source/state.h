@@ -1,10 +1,16 @@
-enum {DETECT=1,COMPARE,PLAN,START,DEEP,INSTALL,IMPORT,CHECKUP,BACKNOW,RECOVER,REPORT,SHORTCUT,VERIFY,FINISH=0x8001,TRAYMSG};
-enum {TAB0,TAB1,TAB2,TAB3,PROFILES,FULL,MMV,SEL0,SEL1,SEL2,SEL3,SCAN,HELP,CHECK,LOGS,PLAY,BUGFORM,GUIDE,DEEPSCAN,AUTOME,ARCHIVE,DEPS,UPDATE,DIAG,EXPORT,SNAP,RESTORE,KEEP,BACK,PARTY,INI,OPENLIVE,OPENINI,LANG,THEME,TRAYOPT,DESKTOP,ANIM,AUTOUPDATE,MANAGE,ABOUT,SAVEEDIT,DISCARD,NBT};
+enum {DETECT=1,COMPARE,PLAN,START,DEEP,INSTALL,IMPORT,CHECKUP,BACKNOW,RECOVER,REPORT,SHORTCUT,VERIFY,USAGE,APPUPDATE,FINISH=0x8001,TRAYMSG};
+enum {TAB0,TAB1,TAB2,TAB3,PROFILES,FULL,MMV,SEL0,SEL1,SEL2,SEL3,SCAN,HELP,CHECK,LOGS,PLAY,BUGFORM,GUIDE,DEEPSCAN,AUTOME,ARCHIVE,DEPS,UPDATE,DIAG,EXPORT,SNAP,RESTORE,KEEP,BACK,PARTY,INI,OPENLIVE,OPENINI,LANG,THEME,TRAYOPT,DESKTOP,ANIM,AUTOUPDATE,MANAGE,ABOUT,SAVEEDIT,DISCARD,FREQ,SPACE,REMOVEAPP,APPVER,FPSMOD,NEWS,NBT};
 enum {WIDE=960,TALL=700};
 static int scale=100,loose,busy,steam,gameLive,ambiguous[4],level;
 static Paths paths,pending;
 static Path heading,subline,modeFile,appExe,optionsFile,toolDir,importFile,restoreFrom,iniPath,reportPath;
-static int confirmed,waiting,haveStarted,tab,theme,slot,trayOpt,retention,noMotion,autoCheck,firstUse;
+static int schedule,slot;
+static Path fpsPath;
+static void loadFps(void){
+ W name[32];Path config;wsprintfW(name,L"fps-%d.txt",slot+1);join(config,base,name);
+ if(!readtext(config,fpsPath,P)||eq(fpsPath,L"-"))fpsPath[0]=0;
+}
+static int confirmed,waiting,haveStarted,tab,theme,trayOpt,retention,noMotion,autoCheck,firstUse;
 static int wizard,party,editor,phase,askFallback,autoQuery,autoPending;
 static Q started,played,tick,session,saveTick;
 static U taskbar;
@@ -15,7 +21,7 @@ static W iniBefore[32768],iniBuffer[32768];
 static int hasFix,iniBOM,oldBuild,cleaned;
 static S tr(S en,S ar,S ku,S de){return language==1?ar:language==2?ku:language==3?de:en;}
 #define T(e,a,k,d) tr(L##e,L##a,L##k,L##d)
-static int info(S text,U flags){return MessageBoxW(window,text,L"Daybreak Companion  2.3.1",flags);}
+static int info(S text,U flags){return MessageBoxW(window,text,L"Daybreak Companion  2.4.0",flags);}
 static int confirm(S s){return info(s,0x124)==6;}
 static int digit(W c){return c>='0'&&c<='9';}
 static int exact(S a,S b){while(*a&&*a==*b){a++;b++;}return *a==*b;}
@@ -36,7 +42,7 @@ static void slotPaths(void){
  wsprintfW(k,L"v2-%d-mode.txt",slot+1);join(modeFile,base,k);
 }
 static void loadSlot(void){
- W mode[32];slotPaths();zero(&pending,sizeof pending);
+ W mode[32];loadFps();slotPaths();zero(&pending,sizeof pending);
  loadChoices(&pending);loose=readtext(modeFile,mode,LEN(mode))&&eq(mode,L"MMV");
  if(!slot&&!file(prefs)){
   Path legacy;set(legacy,prefs);join(prefs,base,L"paths.txt");loadChoices(&pending);set(prefs,legacy);
@@ -46,7 +52,7 @@ static void loadSlot(void){
 static int prefsWrite(void){
  W s[600];wsprintfW(s,L"%d\n%d\n%d\n%d\n%d\n%d\n%d\n%u\n",language,theme,slot,trayOpt,retention,noMotion,autoCheck,(U)(played/1000));
  for(int i=0;i<5;i++){add(s,labels[i]);add(s,L"\n");}
- add(s,brand);add(s,L"\n");return atomicText(optionsFile,s);
+ add(s,brand);add(s,L"\n");W freq[8];wsprintfW(freq,L"%u\n",schedule);add(s,freq);return atomicText(optionsFile,s);
 }
 static void prefsRead(void){
  W s[600];for(int i=0;i<5;i++)wsprintfW(labels[i],L"Profile %d",i+1);
@@ -56,6 +62,7 @@ static void prefsRead(void){
  autoCheck=number(line(&v),1);played=(Q)number(line(&v),2000000000)*1000;
  for(int i=0;i<5;i++){S a=trim(line(&v));if(*a&&len(a)<40)set(labels[i],a);}
  S x=trim(line(&v));if(*x&&len(x)<25)set(brand,x);
+ schedule=number(line(&v),3);
 }
 static int remember(void){
  return saveChoices(&paths)&&atomicText(modeFile,loose?L"MMV":L"Full")&&prefsWrite();

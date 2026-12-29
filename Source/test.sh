@@ -13,6 +13,9 @@ full=tomllib.loads(pathlib.Path("full.me3").read_text())
 mmv=tomllib.loads(p.read_text())
 assert full['savefile']=='NR0000.db2' and len(full['natives'])==2
 assert len(mmv['natives'])==1 and mmv['packages'][0]['path']=='E:/Daybreak/mod'
+for f in ("fps-full.me3","fps-mmv.me3"):
+    parsed=tomllib.loads(pathlib.Path(f).read_text())
+    assert parsed["natives"][-1]=={"path":"E:/Daybreak/limit.dll"} and not parsed["start_online"]
 for profile in (full,mmv):
     assert not profile['start_online'] and profile['natives'][0]['load_early']
     assert profile['natives'][0]['path'].endswith('/SeamlessCoop/nrsc.dll')

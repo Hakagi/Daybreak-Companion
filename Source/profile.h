@@ -3,18 +3,18 @@ static W source[LIMIT+1],product[LIMIT+P+1200],compareText[LIMIT+P+1200];
 static Path root,package,regulation,destination,gameDir,saveName;
 static W work[8192],dllEntry[P+96];
 static int originalDLLs,fixSeen,externalList;
-static U contentID;
+static U contentID,parts[6];
 static Path enabledNative[48];
 static int existsUnder(S d,S f){Path p;return join(p,d,f)&&file(p);}
 static int looksMod(S p){
  Path q;
  return existsUnder(p,L"regulation.bin")||(join(q,p,L"chr")&&dir(q)&&join(q,p,L"action")&&dir(q));
 }
-static int fileID(S p,U *id){
+static int fileID(S p,U *id,int part){
  static BYTE buf[65536];
  H h=CreateFileW(p,0x80000000u,7,0,3,0x08000080,0);if(h==BAD)return 0;
  U n=0,v=*id;int ok=1;
- for(;;){if(!ReadFile(h,buf,sizeof buf,&n,0)){ok=0;break;}if(!n)break;v=hashBytes(v,buf,n);}
+ for(;;){if(!ReadFile(h,buf,sizeof buf,&n,0)){ok=0;break;}if(!n)break;v=hashBytes(v,buf,n);parts[part]=hashBytes(parts[part],buf,n);}
  CloseHandle(h);if(ok)*id=v;return ok;
 }
 static W *unquote(W *s){
@@ -60,7 +60,7 @@ static int complete(Section *v,int start,int *replaced,int *mods,int digest){
   }
   if(originalDLLs<LEN(enabledNative))set(enabledNative[originalDLLs],v->path);
   originalDLLs++;
-  if(digest&&!fileID(v->path,&contentID))return fail(D("Cannot read ","Lesefehler bei "),v->path);
+  if(digest&&!fileID(v->path,&contentID,4))return fail(D("Cannot read ","Lesefehler bei "),v->path);
  }else if(v->enabled){
   if(!dir(v->path))return fail(D("Missing mod folder. Extract the entire Daybreak archive.\r\n","Der Mod-Ordner fehlt. Entpacke das gesamte Daybreak-Archiv.\r\n"),v->path);
   (*mods)++;
@@ -156,6 +156,7 @@ static int findPackage(S profile,Path result){
 }
 static int prepare(Paths *c,int loose,int digest){
  Path p,d;error[0]=0;contentID=2166136261u;externalList=0;fixSeen=0;
+ for(int i=0;i<6;i++)parts[i]=2166136261u;
  for(int i=0;i<COUNT;i++){
   S f=c->file[i];
   if(!absolute(f)||len(f)>=P-12||findstr(f,L"\"")||(!file(f)&&!(i==DAY&&loose&&dir(f))))
@@ -195,9 +196,9 @@ static int prepare(Paths *c,int loose,int digest){
  if(!makeProfile(loose,c->file[COOP],digest))return 0;
  join(regulation,package,L"regulation.bin");
  if(digest){
-  if(join(p,gameDir,L"OnlineFix64.dll")&&file(p)&&!fileID(p,&contentID))return fail(D("Could not compare the installed Online-Fix DLL.","Die installierte Online-Fix-DLL konnte nicht verglichen werden."),0);
-  if(!fileID(c->file[COOP],&contentID)||!fileID(c->file[GAME],&contentID)||!fileID(c->file[ME],&contentID))return fail(D("Could not read the game, ME3 or Seamless file. Close the game and retry.","Eine Spiel-, ME3- oder Seamless-Datei konnte nicht gelesen werden. Schließe das Spiel und versuche es erneut."),0);
-  if(!fileID(regulation,&contentID))return fail(D("Cannot compare this mod without its regulation.bin. Play is still available for a folder with action and chr.","Zum Vergleichen fehlt regulation.bin. Du kannst das Spiel trotzdem starten, wenn die Ordner „action“ und „chr“ vorhanden sind."),0);
+  if(join(p,gameDir,L"OnlineFix64.dll")&&file(p)&&!fileID(p,&contentID,5))return fail(D("Could not compare the installed Online-Fix DLL.","Die installierte Online-Fix-DLL konnte nicht verglichen werden."),0);
+  if(!fileID(c->file[COOP],&contentID,3)||!fileID(c->file[GAME],&contentID,0)||!fileID(c->file[ME],&contentID,2))return fail(D("Could not read the game, ME3 or Seamless file. Close the game and retry.","Eine Spiel-, ME3- oder Seamless-Datei konnte nicht gelesen werden. Schließe das Spiel und versuche es erneut."),0);
+  if(!fileID(regulation,&contentID,1))return fail(D("Cannot compare this mod without its regulation.bin. Play is still available for a folder with action and chr.","Zum Vergleichen fehlt regulation.bin. Du kannst das Spiel trotzdem starten, wenn die Ordner „action“ und „chr“ vorhanden sind."),0);
   BYTE flags[]={(BYTE)loose,(BYTE)externalList,(BYTE)fixSeen};contentID=hashBytes(contentID,flags,3);
  }
  return 1;

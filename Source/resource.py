@@ -6,13 +6,13 @@ def wide(key):return (key+'\0').encode('utf-16-le')
 def record(name, value=b'', children=b'', text=True):
     content=pad(pack('HHH',0,len(value)//(2 if text else 1),int(text))+wide(name))+pad(value)+children
     return pack('H',len(content))+content[2:]
-fields={'ProductName':'Daybreak Companion','FileDescription':'Unofficial Nightreign co-op launcher','FileVersion':'2.3.1.0','ProductVersion':'2.3.1.0','OriginalFilename':'DaybreakCompanion.exe'}
+fields={'CompanyName':'Hakagi','Comments':'Discord: Hakav','ProductName':'Daybreak Companion','FileDescription':'Unofficial Nightreign co-op launcher','FileVersion':'2.4.0.0','ProductVersion':'2.4.0.0','OriginalFilename':'DaybreakCompanion.exe'}
 strings=record('StringFileInfo',children=record('040904B0',children=b''.join(record(k,wide(v)) for k,v in fields.items())))
 lang=record('VarFileInfo',children=record('Translation',pack('HH',1033,1200),text=False))
-ver=record('VS_VERSION_INFO',pack('13I',0xfeef04bd,0x10000,0x20003,0x10000,0x20003,0x10000,0x3f,0,0x40004,1,0,0,0),strings+lang,False)
+ver=record('VS_VERSION_INFO',pack('13I',0xfeef04bd,0x10000,0x20004,0,0x20004,0,0x3f,0,0x40004,1,0,0,0),strings+lang,False)
 manifest=b'''<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
-<assemblyIdentity version="2.3.1.0" processorArchitecture="amd64" name="DaybreakCompanion" type="win32"/>
+<assemblyIdentity version="2.4.0.0" processorArchitecture="amd64" name="DaybreakCompanion" type="win32"/>
 <description>Daybreak Companion</description>
 <trustInfo xmlns="urn:schemas-microsoft-com:asm.v3"><security><requestedPrivileges>
 <requestedExecutionLevel level="asInvoker" uiAccess="false"/>
@@ -41,7 +41,7 @@ for idx,n in enumerate(sizes,1):
 tree={3:icons,14:{1:{1033:entries}},16:{1:{1033:ver}},24:{1:{1033:manifest}}}
 header=subprocess.check_output(['objdump','-h','DaybreakCompanion.exe'],text=True)
 sec=re.findall(r'^\s*\d+\s+(\.\w+)\s+([0-9a-f]+)\s+([0-9a-f]+)',header,re.M)
-rva=(max(int(a,16)+int(n,16) for name,n,a in sec)-0x140000000+4095)&~4095
+rva=(max(int(a,16)+int(n,16) for name,n,a in sec if name != '.reloc')-0x140000000+4095)&~4095
 out=bytearray()
 def emit(node):
     pos=len(out)

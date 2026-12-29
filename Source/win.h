@@ -145,3 +145,4 @@ API(KERNEL32,int,SetFilePointerEx,(H,I,I*,U));
 API(version,U,GetFileVersionInfoSizeW,(S,U*));
 API(version,int,GetFileVersionInfoW,(S,U,U,void*));
 API(version,int,VerQueryValueW,(const void*,S,void**,U*));
+API(KERNEL32,U,GetCurrentProcessId,(void));

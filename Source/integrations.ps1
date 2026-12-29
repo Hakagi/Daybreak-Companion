@@ -9,11 +9,11 @@ $utf8 = New-Object System.Text.UTF8Encoding($false)
 function Get-PublicRelease([string]$repo) {
     if ($repo -notmatch '^[a-zA-Z0-9_-]+/[a-zA-Z0-9_.-]+$' -or $repo.Contains('..')) {throw 'Bad repository'}
     $uri = 'https://api.github.com/repos/' + $repo + '/releases/latest'
-    return Invoke-RestMethod -Method Get -Uri $uri -UserAgent 'DaybreakCompanion/2.3' -TimeoutSec 16
+    return Invoke-RestMethod -Method Get -Uri $uri -UserAgent 'DaybreakCompanion/2.4' -TimeoutSec 16
 }
 function Get-PublicMod([string]$query) {
     $payload = @{query=$query} | ConvertTo-Json -Compress
-    $result = Invoke-RestMethod -Uri 'https://api.nexusmods.com/v2/graphql' -Method Post -ContentType 'application/json' -UserAgent 'DaybreakCompanion/2.3' -Body $payload -TimeoutSec 14
+    $result = Invoke-RestMethod -Uri 'https://api.nexusmods.com/v2/graphql' -Method Post -ContentType 'application/json' -UserAgent 'DaybreakCompanion/2.4' -Body $payload -TimeoutSec 14
     return $result.data
 }
 function Expand-LocalZip([string]$inputZip,[string]$dest) {
@@ -62,6 +62,40 @@ function Expand-LocalZip([string]$inputZip,[string]$dest) {
     } finally {$z.Dispose()}
 }
 try {
+    if ($mode -eq 'companion') {
+        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+        if ($source -cnotmatch '^[0-9]{1,5}([.][0-9]{1,5}){1,3}$' -or [version]$source -le [version]'2.4.0.0') {exit 21}
+        $repo = 'Hakagi/Daybreak-Companion'
+        $release = Get-PublicRelease $repo
+        $tag = 'v' + $source
+        if ($release.draft -or $release.prerelease -or $release.tag_name -cne $tag) {exit 21}
+        $name = 'DaybreakCompanion-' + $tag + '-win64.zip'
+        $url = 'https://github.com/' + $repo + '/releases/download/' + $tag + '/' + $name
+        $assets = @($release.assets | Where-Object {$_.name -ceq $name})
+        if ($assets.Count -ne 1) {exit 21}
+        $item = $assets[0]
+        if ($item.browser_download_url -cne $url -or $item.digest -notmatch '^sha256:[0-9a-f]{64}$' -or $item.size -gt 64MB -or $item.size -lt 1) {exit 21}
+        $parent = [IO.Path]::GetDirectoryName($target)
+        if ([IO.Path]::GetFileName($target) -cne ('DaybreakCompanion-' + $tag) -or (Test-Path -LiteralPath $target) -or (([IO.File]::GetAttributes($parent)) -band 1024)) {exit 22}
+        $tmp = [IO.Path]::Combine($parent,('.dbc-' + [guid]::NewGuid().ToString('N')))
+        $archive = $tmp + '.zip'
+        $client = New-Object Net.WebClient
+        $client.Headers['User-Agent']='DaybreakCompanion/2.4'
+        try {
+            $client.DownloadFile($url,$archive)
+            if (([IO.FileInfo]::new($archive)).Length -ne $item.size -or ('sha256:' + (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash) -ne $item.digest) {exit 23}
+            Expand-LocalZip $archive $tmp
+            $program = [IO.Path]::Combine($tmp,'DaybreakCompanion.exe')
+            if (![IO.File]::Exists($program)) {exit 23}
+            $ver = [Diagnostics.FileVersionInfo]::GetVersionInfo($program)
+            if ($ver.ProductName -cne 'Daybreak Companion' -or [version]$ver.FileVersion -ne [version](($source.Split('.') + @('0','0'))[0..3] -join '.')) {exit 23}
+            [IO.Directory]::Move($tmp,$target)
+        } finally {
+            $client.Dispose()
+            if ([IO.File]::Exists($archive)) {[IO.File]::Delete($archive)}
+        }
+        exit 0
+    }
     if ($mode -eq 'shortcut') {
         $shell = New-Object -ComObject WScript.Shell
         $link = [IO.Path]::Combine([Environment]::GetFolderPath('DesktopDirectory'),'Daybreak Companion.lnk')
@@ -99,7 +133,7 @@ try {
         $source = $target + '.zip'
         if ([IO.File]::Exists($source)) {exit 12}
         $client = New-Object Net.WebClient
-        $client.Headers['User-Agent']='DaybreakCompanion/2.3'
+        $client.Headers['User-Agent']='DaybreakCompanion/2.4'
         try {$client.DownloadFile([string]$asset.browser_download_url,$source)} finally {$client.Dispose()}
         if (('sha256:' + (Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash) -ne $asset.digest) {exit 13}
     }

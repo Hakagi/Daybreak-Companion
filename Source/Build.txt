@@ -1,4 +1,4 @@
-Daybreak Companion 2.3.1  /  Source and verification
+Daybreak Companion 2.4.0  /  Source and verification
 ==================================================
 
 The Windows x64 EXE in the parent directory is the portable application.
@@ -43,17 +43,21 @@ For restore testing use a disposable Windows account with sample saves.
 
 Release settings
 ----------------
-No public repository is configured in this build. After publishing a
-GitHub release, set Settings → Auto-check → Launcher release source to
-your public owner/repository. To supply a default, include a UTF-8
-releases.txt beside the EXE containing that single line. A saved local
-setting takes precedence. The checker uses /releases/latest and reads
-version tags like v2.3.1. Startup checks require a separate opt-in.
-The checker never runs, installs or publishes a new launcher build.
+The default update feed is Hakagi/Daybreak-Companion. A custom check-only
+feed can be configured in Settings. The official updater accepts a newer
+stable tag and exactly one corresponding DaybreakCompanion-vX.Y.Z-win64.zip.
+The ZIP digest comes from GitHub release metadata. No signing certificate
+is implied. Never distribute a test asset as a stable update.
 
-If you maintain a fork, update embedded version labels, tag comparisons,
-the ZIP name and version resources together. To package a new test copy,
-place Readme.txt, Kurzanleitung.txt and LICENSE.txt next to release.py in a clean working
-copy of this directory. Run sh compile.sh, sh test.sh, then python3
-release.py. Packaging refuses to overwrite an existing archive. Keep a
-separate output directory for your build.
+The Windows workflow builds the Windows target on Debian 13 and runs
+offline PowerShell checks on a Windows runner. Test-Maintenance.ps1 uses
+temporary fixtures. It tests selection and failure cases without invoking
+the removal UI or deleting real user data. Test full removal in a VM.
+The workflow requests GitHub provenance for the resulting EXE and ZIP
+only after the tests pass. A local build does not have this attestation.
+
+For packaging, copy Readme.txt, Kurzanleitung.txt and LICENSE.txt from
+the repository root into Source before compiling. Run sh compile.sh,
+sh test.sh and python3 release.py. Use LF endings in Source. The EXE
+includes maintenance.ps1 and digests of the accompanying files so that
+removal skips changed documents. Keep release source bytes unchanged.

@@ -88,14 +88,19 @@ static int choose(int i,int ask){
 static void editBegin(int which){
  if(which==1&&!iniRead()){info(D("First select the nrsc.dll file beside nrsc_settings.ini.","Wähle zuerst die Datei nrsc.dll im selben Ordner wie nrsc_settings.ini."),0x30);return;}
  editor=which;SendMessageW(editorBox,0xc5,editor==1?32765:editor==2?38:editor==3?24:125,0);
- SetWindowTextW(editorBox,editor==1?iniBefore:editor==2?profileLabel(slot):editor==3?brand:repoName);
+ SetWindowTextW(editorBox,editor==1?iniBefore:editor==2?profileLabel(slot):editor==3?brand:editor==5?L"":repoName);
  redraw();SetFocus(editorBox);SendMessageW(editorBox,0xb1,0,editor==1?0:-1);
 }
+static void runOrRepair(int task);
 static void editEnd(int save){
  if(save){
   int size=GetWindowTextLengthW(editorBox);
   if(size>=LEN(iniBuffer)-1){info(D("This file is too large for the built-in editor.","Diese Datei ist zu groß für den integrierten Editor."),0x30);return;}
   GetWindowTextW(editorBox,iniBuffer,LEN(iniBuffer));
+  if(editor==5){
+   if(!validCode(trim(iniBuffer))){info(D("Use Compare setup > Copy detailed code on both PCs.","Auf beiden PCs den detaillierten DBC3-Code verwenden."),48);return;}
+   set(friendCode,trim(iniBuffer));editor=0;SetWindowTextW(editorBox,L"");summary();compareAction=3;runOrRepair(COMPARE);return;
+  }
   if(editor==1){
    if(!exact(iniBuffer,iniBefore)){
     if(!confirm(T("Back up and replace the selected nrsc_settings.ini?","حفظ نسخة وتحديث ملف الإعدادات؟","کۆپییەک بپارێزرێت و ڕێکخستنەکان بگۆڕدرێن؟","Die ausgewählte Datei nrsc_settings.ini sichern und ersetzen?")))return;
@@ -107,7 +112,8 @@ static void editEnd(int save){
    if(editor==2&&!exact(profileLabel(slot),v))set(labels[slot],v);
    if(editor==3)set(brand,v);
    if(editor==4){
-    if(!atomicText(feedFile,*v?v:L"\n")){showError();return;}
+    if(!*v)v=L"Hakagi/Daybreak-Companion";
+    if(!atomicText(feedFile,v)){showError();return;}
     set(repoName,v);latest[2][0]=0;updateSummary();
    }
    if(!prefsWrite()){showError();return;}
@@ -129,15 +135,40 @@ static void partyEdit(void){
  if(exact(iniBuffer,iniBefore)||!confirm(T("Back up the INI file and change the party size for this Seamless installation?","حفظ نسخة وتغيير حجم الفريق لهذه النسخة؟","کۆپی و گۆڕینی ژمارەی تیم بۆ ئەم وەشانە؟","Die INI sichern und die Gruppengröße für diese Seamless-Installation ändern?")))return;
  if(!iniWrite(iniBuffer))showError();else status(1,T("Party size saved","تم حفظ حجم الفريق","ژمارەی تیم پاشەکەوت کرا","Gruppengröße gespeichert"),T("Use the same player count on every PC.","استخدم نفس العدد على كل جهاز.","لە هەموو کۆمپیوتەرەکان هەمان ژمارە بەکاربهێنە.","Verwendet auf allen PCs dieselbe Spielerzahl."));
 }
+static Paths priorPaths;static int priorMode,restoringSetup;
 static void profiles(int id){
  H h=menu();for(int i=0;i<5;i++)option(h,i+1,profileLabel(i),i==slot);
  option(h,6,T("Rename current profile…","تغيير اسم الملف…","گۆڕینی ناوی پرۆفایل…","Aktuelles Profil umbenennen…"),0);
  option(h,7,T("Save current selection","حفظ الاختيارات","هەڵبژاردەکان بپارێزە","Auswahl speichern"),0);
+ option(h,8,D("Recheck last working setup…","Letztes funktionierendes Setup prüfen…"),0);
  int n=pick(h,id);if(!n)return;
+ if(n==8){
+  Paths tmp;int mode=0;
+  if(!readWorking(&tmp,&mode)){info(D("No usable checkpoint. Confirm a title and expedition with Check session first. Files must still exist.","Kein verfügbarer Stand. Bestätige zuerst Titel und Expedition. Die Dateien müssen noch vorhanden sein."),48);return;}
+  Note preview;set(preview,D("Recheck these paths and mode? On success they replace this profile’s selection. No save or INI changes.\r\n","Diese Auswahl prüfen und bei Erfolg übernehmen? Spielstände und INI bleiben unverändert.\r\n"));
+  add(preview,mode?L"MMV":L"Full");for(int i=0;i<COUNT;i++){add(preview,L"\r\n");add(preview,tmp.file[i]);}
+  if(confirm(preview)){priorPaths=paths;priorMode=loose;restoringSetup=1;paths=tmp;loose=mode;refreshPaths();run(VERIFY);}
+  return;
+ }
  if(n==6){editBegin(2);return;}
  if(!remember()){showError();return;}
  if(n==7||n==slot+1){status(1,T("Profile saved","تم حفظ الملف","پرۆفایل پاشەکەوت کرا","Profil gespeichert"),profileLabel(slot));return;}
  slot=n-1;loadSlot();prefsWrite();run(DETECT);
+}
+static void recoveryChecklist(void){
+ Paths last;int previous=0,known=readWorking(&last,&previous);
+ Note msg;set(msg,D("Recovery check   /   ","Wiederherstellung   /   "));add(msg,profileLabel(slot));
+ for(int i=0;i<COUNT;i++){
+  add(msg,L"\r\n");add(msg,title(i));add(msg,L"    ");
+  if(!pathExists(i,paths.file[i],loose))add(msg,D("Missing","Fehlt"));
+  else if(!known)add(msg,D("Found","Gefunden"));
+  else add(msg,eq(paths.file[i],last.file[i])?D("Same path","Gleicher Pfad"):D("Path changed","Pfad geändert"));
+ }
+ if(known&&previous!=loose)add(msg,D("\r\nMode changed","\r\nModus geändert"));
+ add(msg,D("\r\n\r\n1. Close the game. Back up before changing files.\r\n2. Select any missing files. Check versions even if paths match.\r\n3. Compare setups. If the character is wrong, stop and check the save selection.","\r\n\r\n1. Spiel schließen und sichern.\r\n2. Fehlende Dateien auswählen. Auch bei gleichen Pfaden Versionen prüfen.\r\n3. Setup vergleichen. Bei falschem Charakter die Auswahl prüfen."));
+ if(!known)add(msg,D("\r\nNo usable checkpoint. Confirm an expedition in Check session.","\r\nKein verfügbarer Stand. Bestätige eine Expedition."));
+ else add(msg,D("\r\nProfiles > Recheck last working setup restores only paths and mode.","\r\nProfile > Letztes funktionierendes Setup prüft nur Pfade und Modus."));
+ info(msg,64);
 }
 static void restoreMenu(void){
  if(running(L"steam.exe")){info(T("Exit Steam completely before restoring your saves. Your current saves will be moved to a separate folder.","اخرج من Steam قبل الاستعادة. سنحتفظ بالملفات الحالية منفصلة.","پێش گەڕاندنەوە Steam دابخە. پاشەکەوتەکانت جیا دەهێڵینەوە.","Beende Steam vollständig, bevor du Spielstände wiederherstellst. Die aktuellen Spielstände werden in einen eigenen Ordner verschoben."),0x30);return;}
@@ -195,11 +226,23 @@ static void wizardNext(void){
   Note msg;set(msg,T("Select a file for this component","اختر الملف","فایل هەڵبژێرە","Auswählen oder suchen"));add(msg,L"\r\n");add(msg,title(i));add(msg,L"   /   ");add(msg,hint(i));info(msg,0x40);
   if(!choose(i,1)){wizard=0;summary();return;}
  }
- wizard=0;run(VERIFY);
+ wizard=0;
+ Note review;set(review,D("Setup checklist","Einrichtung prüfen"));
+ for(int i=0;i<COUNT;i++){
+  add(review,pathExists(i,paths.file[i],loose)?L"\r\n[+]  ":L"\r\n[?]  ");add(review,title(i));add(review,L"    ");add(review,paths.file[i]);
+ }
+ add(review,L"\r\n\r\n");add(review,caption(loose?MMV:FULL));add(review,L"    /    ");add(review,cadence());
+ add(review,D("\r\nCheck files now? Next compare with friends, then play and confirm the expedition.","\r\nJetzt prüfen? Danach Setup vergleichen, spielen und Expedition bestätigen."));
+ if(confirm(review))run(VERIFY);else {tab=1;summary();}
 }
 static void sessionCheck(void){
  if(!gameLive)return;
+ int prevConfirmed=userLobby&&userTitle;
  if(!userTitle)userTitle=confirm(T("Can you see the Daybreak title or version number in this session?","هل رأيت شعار Daybreak أو رقم إصداره في هذه الجلسة؟","ئایا ناو یان وەشانی Daybreak لەم دانیشتنەدا دیارە؟","Siehst du in dieser Sitzung den Daybreak-Titel oder die Versionsnummer von Daybreak? Bitte prüfe das im Spiel."));
  if(!userLobby)userLobby=confirm(T("Did a friend join you in the same expedition? Choose Yes only after testing together.","هل دخل صديقك معك نفس الرحلة؟ اختر نعم فقط بعد التجربة.","هاوڕێکەت لە هەمان گەشتدایە؟ تەنیا دوای تاقیکردنەوە بەڵێ هەڵبژێرە.","Ist ein Freund beigetreten und habt ihr dieselbe Expedition betreten? Wähle „Ja“ erst nach einem gemeinsamen Test."));
+ if(!prevConfirmed&&userLobby&&userTitle&&haveStarted&&launchedPID==live.pid&&!live.other){
+  logEvent(L"Expedition confirmed");
+  if(!saveWorking()){showError();return;}
+ }
  status(userLobby?1:0,T("Manual session check","فحص يدوي للجلسة","پشکنینی دەستی","Manuelle Sitzungsprüfung"),userLobby?T("You confirmed an expedition with a friend.","أكّدت الدخول في رحلة مع صديق.","گەشتێکت لەگەڵ هاوڕێکەت پشتڕاست کردەوە.","Du hast eine gemeinsame Expedition bestätigt."):analysisText());
 }

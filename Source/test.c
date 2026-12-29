@@ -220,6 +220,54 @@ static void test(void){
  assert(snapshot()&&snapCount==3);Path p;join(p,lastBackup,L"12345\\NR0000.co2");assert(readtext(p,work,LEN(work))&&eq(work,L"save contents"));
  assert(snapshot()&&snapCount==3&&file(p));
  v2tests();
+ // New policy applies only to automatic snapshots, never manual backups or restore.
+ slot=0;slotPaths();retention=0;language=0;
+ history();int count24=historyCount;
+ schedule=MANUAL;assert(beforePlay()&&skipCopy&&!snapCount&&!*lastBackup);
+ schedule=ASK;skipCopy=1;assert(beforePlay()&&skipCopy&&!snapCount);
+ history();assert(historyCount==count24);
+ assert(snapshotAs(1)&&snapCount==3);
+ schedule=DAILY;assert(beforePlay()&&skipCopy&&!snapCount);
+ slot=4;assert(!dailyDone());assert(beforePlay()&&!skipCopy&&snapCount==3);
+ assert(beforePlay()&&skipCopy&&!snapCount);slot=0;
+ schedule=ASK;skipCopy=0;assert(beforePlay()&&!skipCopy&&snapCount==3);
+ schedule=EACH;assert(beforePlay()&&!skipCopy&&snapCount==3);
+ storage();assert(usageFiles>=12&&backupBytes>0);
+ for(int s=0;s<4;s++){schedule=s;assert(prefsWrite());schedule=9;prefsRead();assert(schedule==s&&*cadence());}
+ assert(readtext(optionsFile,work,LEN(work)));work[len(work)-2]=0;
+ assert(atomicText(optionsFile,work));prefsRead();assert(!schedule);
+ puts("PASS  Schedule migration, skip, manual, daily deduplication by profile, every launch and storage");
+ loose=0;slot=0;Paths restore24;int mode24=1;
+ assert(saveWorking()&&readWorking(&restore24,&mode24)&&!mode24&&eq(restore24.file[GAME],paths.file[GAME]));
+ slot=4;assert(!readWorking(&restore24,&mode24));slot=0;
+ for(int i=0;i<38;i++)logEvent(L"Started");
+ Path rec;Note text24;join(rec,base,L"history.txt");assert(readtext(rec,text24,R));
+ int nrows=0;for(S l=text24;*l;l++)if(*l=='\n')nrows++;
+ assert(nrows==30&&!findstr(text24,L"Games"));
+ puts("PASS  Per-profile checkpoints and bounded launch history");
+ assert(CopyFileW(L"fakePE",L"E:\\Daybreak\\limit.dll",1));
+ set(fpsPath,L"E:\\Daybreak\\limit.dll");assert(fpsAllowed(fpsPath));
+ assert(!fpsAllowed(L"E:\\Daybreak\\nrsc.dll")&&!fpsAllowed(L"E:\\Daybreak\\missing.dll"));
+ for(int mode=0;mode<=1;mode++){
+  assert(prepare(&paths,mode,1)&&addFps(1)&&findstr(product,L"E:/Daybreak/limit.dll"));
+  assert(!addFps(1));assert(writeNew(mode?L"fps-mmv.me3":L"fps-full.me3",product));
+ }
+ fpsPath[0]=0;assert(prepare(&paths,0,1)&&addFps(1)&&!findstr(product,L"limit.dll"));
+ puts("PASS  Explicit FPS DLL, duplicate refusal, full and MMV, disabled default");
+ Path mine,theirs;party=3;
+ assert(prepare(&paths,0,1));buildCode(mine);assert(validCode(mine));
+ assert(compareDetail(mine,mine,text24)==0&&compareDetail(mine,L"bad",text24)==-1);
+ create("E:/Daybreak/mod/regulation.bin","new hotfix");
+ assert(prepare(&paths,0,1));buildCode(theirs);
+ assert(compareDetail(mine,theirs,text24)==1&&findstr(text24,L"!  Daybreak"));
+ theirs[7]='4';assert(compareDetail(mine,theirs,text24)==2);
+ theirs[7]='0';assert(compareDetail(mine,theirs,text24)==1&&findstr(text24,L"?  Party"));
+ for(int j=0;j<66;j++){W original=theirs[j];theirs[j]='@';assert(!validCode(theirs));theirs[j]=original;}
+ assert(!validCode(L"DBC3-")&&!validCode(L"DBC2-FULL-0000-0000"));
+ supportText(text24);assert(!findstr(text24,L"Games")&&!findstr(text24,L"C:")&&!findstr(text24,L"steam_id"));
+ for(int lang=0;lang<4;lang++){language=lang;for(int t=0;t<=3;t++){tab=t;assert(visible(FREQ)==(t==2)&&visible(REMOVEAPP)==(t==3));}}
+ language=tab=0;
+ puts("PASS  DBC3 component isolation, malformed codes, unknown party, support privacy and controls");
  create("E:/Games/NIGHTREIGN (1) & Test/Game/dlllist.txt","OnlineFix64.dll\nSeamlessCoop\\nrsc.dll\n");
  assert(prepare(&paths,0,0)&&externalList&&!findstr(product,L"nrsc.dll"));
  create("E:/Games/NIGHTREIGN (1) & Test/Game/dlllist.txt","OnlineFix64.dll  ; nrsc.dll\n# nrsc.dll\n");
