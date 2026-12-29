@@ -61,3 +61,6 @@ the repository root into Source before compiling. Run sh compile.sh,
 sh test.sh and python3 release.py. Use LF endings in Source. The EXE
 includes maintenance.ps1 and digests of the accompanying files so that
 removal skips changed documents. Keep release source bytes unchanged.
+ZIP timestamps and permissions are normalized. To reproduce the full ZIP
+from its Source directory, copy the three parent documents into Source,
+then build and package in a fresh folder using the same tool versions.

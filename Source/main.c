@@ -42,7 +42,7 @@ static void run(int task){
  if(task==COMPARE||task==VERIFY||task==PLAN)refreshFiles();
  S label=task==DETECT?T("Looking for game files…","جارٍ البحث عن الملفات…","گەڕان بەدوای فایلەکان…","Spieldateien werden gesucht…"):
  task==DEEP?T("Searching drives…","فحص الأقراص…","پشکنینی دیسکەکان…","Laufwerke werden durchsucht…"):
- task==START?T("Preparing launch…","نسخ ملفات الحفظ وبدء ME3…","کۆپیکردن و دەستپێکردنی ME3…","Start wird vorbereitet…"):
+ task==START?T("Preparing launch…","جارٍ التحضير للتشغيل…","ئامادەکردن بۆ دەستپێکردن…","Start wird vorbereitet…"):
  task==APPUPDATE?D("Verifying Companion update…","Companion-Update wird geprüft…"):
  task==COMPARE?T("Comparing game and mods…","مقارنة الملفات…","بەراوردکردنی مۆدەکان…","Spiel und Mods werden verglichen…"):
  task==CHECKUP?T("Checking releases…","فحص التحديثات…","پشکنینی نوێکاری…","Versionen werden geprüft…"):

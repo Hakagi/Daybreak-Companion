@@ -2,6 +2,7 @@
 $ErrorActionPreference = 'Stop'
 function Assert-Local([string]$path) {
     if ($path -notmatch '^[A-Za-z]:\\' -or $path.Substring(2).Contains(':') -or $path -match '[. ](\\|$)' -or [IO.Path]::GetFullPath($path) -cne $path) {throw 'Unsafe path'}
+    if ($path -match '(?i)\\AppData\\Roaming\\Nightreign(\\|$)') {throw 'Active save directory protected'}
     $cursor = $path
     while ($cursor) {
         if (([IO.File]::GetAttributes($cursor) -band 1024) -ne 0) {throw ('Linked path: ' + $cursor)}

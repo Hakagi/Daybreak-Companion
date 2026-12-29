@@ -1,2 +1,2 @@
-3455975ce0afe8ee2f555b9b2d941c8b60b397de109c600b16f661a2dc398e4e  DaybreakCompanion-v2.4.0-win64.zip
-74ae4357fb58fc426501a690e7ebf443cc2f8a967e3e852def64b5c6cca923d0  DaybreakCompanion.exe
+41e6ab388bc7e21fa8d2269ee777fbb78613d10a16906cdf935841aed9f3b08a  DaybreakCompanion-v2.4.0-win64.zip
+5ac3b46d7eda20c4579bb144127a8062bba17ab138ab4c680b1404c2e8bb57db  DaybreakCompanion.exe

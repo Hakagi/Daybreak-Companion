@@ -236,7 +236,8 @@ static void render(H dc){
  fill(dc,29,535,3,44,color);
  text(dc,45,530,883,25,2,heading,color);label(dc,box(45,555,884,27),1,subline,0xb7c6d7,(busy==DEEP||busy==DETECT)?0x4000:0x8000);
  fill(dc,25,596,911,1,0x283547);
- text(dc,27,657,tab?400:907,35,5,tab>=2?cadence():*team?team:tab==1?summaryVersion:cadence(),0x9aafc7);
+ W foot[180];set(foot,caption(FREQ));add(foot,L"   /   ");add(foot,cadence());
+ text(dc,27,657,tab?400:907,35,5,tab>=2?foot:*team?team:tab==1?summaryVersion:foot,0x9aafc7);
 }
 static int visible(int id){
  if(editor)return id==SAVEEDIT||id==DISCARD;

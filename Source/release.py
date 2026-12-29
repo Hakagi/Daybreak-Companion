@@ -27,13 +27,19 @@ for imp in imports: assert imp.encode()+b'\0' in data
 print('x64 GUI header, version resources, icon sizes, manifest and',len(imports),'imports checked')
 out=Path('../DaybreakCompanion-v2.4.0-win64.zip')
 with zipfile.ZipFile(out,'x',compression=zipfile.ZIP_DEFLATED,compresslevel=9) as z:
- z.write(exe,exe.name)
- z.write('LICENSE.txt')
- z.writestr('Kurzanleitung.txt',Path('Kurzanleitung.txt').read_text(encoding='utf-8-sig').replace('\n','\r\n').encode('utf-8-sig'))
- z.writestr('SHA256.txt',hashlib.sha256(data).hexdigest()+'  '+exe.name+'\r\n')
- z.writestr('Readme.txt',Path('Readme.txt').read_text(encoding='utf-8-sig').replace('\n','\r\n').encode('utf-8-sig'))
+ def entry(name,data):
+  # Do not inherit timestamps or mode bits from local checkouts.
+  info=zipfile.ZipInfo(name,(2026,1,1,0,0,0))
+  info.create_system=3
+  info.external_attr=(0o100755 if name.endswith('.exe') else 0o100644)<<16
+  z.writestr(info,data,compress_type=zipfile.ZIP_DEFLATED,compresslevel=9)
+ entry(exe.name,data)
+ entry('LICENSE.txt',Path('LICENSE.txt').read_bytes())
+ entry('Kurzanleitung.txt',Path('Kurzanleitung.txt').read_text(encoding='utf-8-sig').replace('\n','\r\n').encode('utf-8-sig'))
+ entry('SHA256.txt',hashlib.sha256(data).hexdigest()+'  '+exe.name+'\r\n')
+ entry('Readme.txt',Path('Readme.txt').read_text(encoding='utf-8-sig').replace('\n','\r\n').encode('utf-8-sig'))
  for n in ('main.c','win.h','util.h','profile.h','discovery.h','ops.h','ui.h','test.c','test.sh','compile.sh','badge.svg','resource.py','Build.txt','release.py','state.h','saves.h','live.h','actions.h','extras.h','maintenance.ps1','Test-Maintenance.ps1','interaction.h','integrations.ps1','Test-Zip.ps1','embed.py','packages.h'):
-  z.write(n,'Source/'+n)
+  entry('Source/'+n,Path(n).read_bytes())
 with zipfile.ZipFile(out) as z:
  assert z.read(exe.name)==data and z.testzip() is None
  print(z.namelist(),out.stat().st_size,hashlib.sha256(data).hexdigest())

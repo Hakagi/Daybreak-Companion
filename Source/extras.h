@@ -60,7 +60,7 @@ static int addFps(int digest){
  if(!*fpsPath)return 1;
  if(!fpsAllowed(fpsPath))return fail(D("FPS mod missing or invalid. Choose Setup > FPS mod to disable it or reselect the x64 DLL.","FPS-Mod fehlt oder ist ungültig. Unter Einrichtung deaktivieren oder neu auswählen."),0);
  if(findstr(product,leaf(fpsPath)))return fail(D("This DLL already appears in the profile. Disable the extra FPS mod.","Diese DLL ist im Profil vorhanden. Deaktiviere den zusätzlichen FPS-Mod."),0);
- Path dll;set(dll,fpsPath);for(W *p=dll;*p;p++)if(*p==92)*p='/';
+ Path dll;set(dll,fpsPath);for(W *p=dll;*p;p++)if(slash(*p))*p='/';
  if(!appendText(L"\r\n[[natives]]\r\npath = \"")||!appendText(dll)||!appendText(L"\"\r\n"))return 0;
  if(originalDLLs<LEN(enabledNative))set(enabledNative[originalDLLs],fpsPath);
  originalDLLs++;

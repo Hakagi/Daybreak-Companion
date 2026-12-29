@@ -27,7 +27,7 @@ jobs:
           python3 release.py
           cp DaybreakCompanion.exe ..
           cd ..
-          sha256sum DaybreakCompanion*.zip DaybreakCompanion.exe > SHA256SUMS.txt
+          sha256sum -c ../SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
           name: windows-candidate
@@ -50,6 +50,17 @@ jobs:
           if ((Get-FileHash portable/DaybreakCompanion.exe).Hash -ne (Get-FileHash DaybreakCompanion.exe).Hash) {throw 'EXE mismatch'}
           & ./portable/Source/Test-Zip.ps1
           & ./portable/Source/Test-Maintenance.ps1
+          $env:LOCALAPPDATA = Join-Path $env:RUNNER_TEMP 'dbc-smoke'
+          New-Item -ItemType Directory -Path $env:LOCALAPPDATA -Force | Out-Null
+          $app = Start-Process -FilePath ./portable/DaybreakCompanion.exe -PassThru
+          try {
+            if (!$app.WaitForInputIdle(15000)) {throw 'No GUI response'}
+            $app.Refresh()
+            if ($app.HasExited -or !$app.MainWindowHandle -or $app.MainWindowTitle -notlike '*Daybreak Companion*Nightreign*') {throw 'No main window'}
+            Write-Output 'PASS Native x64 Windows startup and main window'
+          } finally {
+            if (!$app.HasExited) {$app.Kill()}
+          }
           exit 0
   attest:
     needs: smoke
