@@ -55,7 +55,7 @@ jobs:
           Add-Type -Namespace Dbc -Name Window -MemberDefinition @'
           [DllImport("user32.dll", CharSet=CharSet.Unicode)]
           public static extern IntPtr FindWindow(string className, string title);
-          public static IntPtr Main() { return FindWindow("DBNightreignWindow", null); }
+          public static IntPtr LauncherHandle() { return FindWindow("DBNightreignWindow", null); }
           [DllImport("user32.dll")]
           public static extern uint GetWindowThreadProcessId(IntPtr window, out uint process);
           [DllImport("user32.dll")]
@@ -71,12 +71,15 @@ jobs:
               Start-Sleep -Milliseconds 250
               $app.Refresh()
               if ($app.HasExited) {throw "Companion exited during startup ($($app.ExitCode))"}
-              $hwnd = [Dbc.Window]::Main()
+              $hwnd = [Dbc.Window]::LauncherHandle()
               [uint32]$ownerId = 0
               $null = [Dbc.Window]::GetWindowThreadProcessId($hwnd, [ref]$ownerId)
               $ready = ($ownerId -eq $app.Id) -and [Dbc.Window]::IsWindowVisible($hwnd) -and ([Dbc.Window]::GetDlgItem($hwnd,5000) -ne [IntPtr]::Zero) -and $app.Responding
             } until ($ready -or [DateTime]::UtcNow -ge $deadline)
-            if (!$ready) {throw "Expected DBNightreignWindow with editor. Handle $hwnd PID $ownerId, process $($app.Id), title '$($app.MainWindowTitle)'"}
+            if (!$ready) {
+              Write-Output "Visible $([Dbc.Window]::IsWindowVisible($hwnd)), editor $([Dbc.Window]::GetDlgItem($hwnd,5000)), responding $($app.Responding)"
+              throw "Expected DBNightreignWindow with editor. Handle $hwnd PID $ownerId, process $($app.Id), title '$($app.MainWindowTitle)'"
+            }
             Write-Output 'PASS Native x64 Windows startup and main window'
           } finally {
             if (!$app.HasExited) {$app.Kill()}
